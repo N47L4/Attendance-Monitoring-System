@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Student Account</title>
+    <link rel="stylesheet" href="css/student.css">
+    <link rel="stylesheet" href="css/account-setup.css">
+    <link rel="stylesheet" href="css/student-account.css">
+    <script src="js/backend-auth.js" defer></script>
+    <script src="js/session-actions.js" defer></script>
+    <script src="js/student-navigation.js" defer></script>
+    <script src="js/student-account.js" defer></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo-details">
+            <span class="name"><h2>GROUP 9</h2></span>
+        </div>
+        <ul class="nav-links">
+            <li class="active">
+                <a href="student-account.html" aria-current="page"><span class="link-name">My Account</span></a>
+            </li>
+            <li><a href="student-dashboard.html#dashboard"><span class="link-name">Dashboard</span></a></li>
+            <li><a href="student-dashboard.html#calendar"><span class="link-name">Calendar</span></a></li>
+            <li><a href="student-dashboard.html#history"><span class="link-name">History</span></a></li>
+            <li><a href="student-dashboard.html#analytics"><span class="link-name">Analytics</span></a></li>
+            <li><a href="login-student.html"><span class="link-name">Logout</span></a></li>
+        </ul>
+    </aside>
+
+    <div class="home-section">
+        <div class="home-content">
+            <p class="menu" tabindex="0" role="button" aria-label="Close sidebar" aria-expanded="true">☰</p>
+            <span class="text">Menu</span>
+        </div>
+    </div>
+
+    <main class="dashboard page account-page">
+        <header class="page-header">
+            <p class="eyebrow">Student</p>
+            <h1>My Account</h1>
+            <p>Change your name or password. Your username, Student ID, and class placement are managed by the school.</p>
+        </header>
+
+        <p class="message" id="session-message" aria-live="polite">Loading your account...</p>
+
+        <section class="panel" id="student-account-panel" hidden>
+            <p class="help-text" id="password-change-notice" hidden>
+                Change your temporary password before continuing to the student dashboard.
+            </p>
+            <form id="student-profile-form">
+                <label>
+                    Student ID
+                    <input name="studentId" type="text" readonly>
+                </label>
+                <label>
+                    Username (cannot be changed here)
+                    <input name="username" type="text" readonly>
+                </label>
+                <label class="wide-field">
+                    Full name
+                    <input name="fullName" type="text" maxlength="100" required>
+                </label>
+                <label>
+                    Grade
+                    <input name="grade" type="text" readonly>
+                </label>
+                <label>
+                    Track
+                    <input name="track" type="text" readonly>
+                </label>
+                <label>
+                    Section
+                    <input name="section" type="text" readonly>
+                </label>
+                <label>
+                    Current password
+                    <input name="currentPassword" type="password" autocomplete="current-password" required>
+                </label>
+                <label>
+                    New password (8–72; maximum 72 UTF-8 bytes)
+                    <input name="newPassword" type="password" minlength="8" maxlength="72"
+                           autocomplete="new-password">
+                </label>
+                <label class="wide-field">
+                    Confirm new password
+                    <input name="confirmPassword" type="password" minlength="8" maxlength="72"
+                           autocomplete="new-password">
+                </label>
+                <button class="wide-field" type="submit">Save account changes</button>
+            </form>
+            <p class="message" id="account-message" aria-live="polite"></p>
+            <button class="secondary-button" id="logout-button" type="button">Sign out</button>
+        </section>
+    </main>
+</body>
+</html>

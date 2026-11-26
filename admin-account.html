@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Password Setup</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/account-setup.css">
+    <link rel="stylesheet" href="css/admin-student-accounts.css">
+    <script src="js/backend-auth.js" defer></script>
+    <script src="js/session-actions.js" defer></script>
+    <script src="js/admin-navigation.js" defer></script>
+    <script src="js/admin-account.js" defer></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo-details">
+            <span class="name"><h2>GROUP 9</h2></span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="admin-dashboard.html"><span class="link-name">Dashboard</span></a></li>
+            <li><a href="index.html"><span class="link-name">Sign out</span></a></li>
+        </ul>
+    </aside>
+
+    <div class="home-section">
+        <div class="home-content">
+            <button class="menu" type="button" aria-label="Close sidebar" aria-expanded="true">☰</button>
+            <span class="text">Menu</span>
+        </div>
+    </div>
+
+    <main class="dashboard page admin-account-page">
+        <header class="page-header">
+            <p class="eyebrow">Admin account</p>
+            <h1>Change temporary password</h1>
+            <p>Your Master Admin issued a temporary password. Set a new one to continue.</p>
+        </header>
+        <p class="message" id="session-message" aria-live="polite">Checking admin session...</p>
+
+        <section class="panel" id="password-panel" hidden>
+            <form id="admin-password-form">
+                <label class="wide-field">
+                    Current or temporary password
+                    <input name="currentPassword" type="password" minlength="8" maxlength="72"
+                           autocomplete="current-password" required>
+                </label>
+                <label>
+                    New password
+                    <input name="newPassword" type="password" minlength="8" maxlength="72"
+                           autocomplete="new-password" required>
+                </label>
+                <label>
+                    Confirm new password
+                    <input name="confirmPassword" type="password" minlength="8" maxlength="72"
+                           autocomplete="new-password" required>
+                </label>
+                <button class="wide-field" type="submit">Save new password</button>
+            </form>
+            <p class="message" id="password-message" aria-live="polite"></p>
+        </section>
+    </main>
+</body>
+</html>

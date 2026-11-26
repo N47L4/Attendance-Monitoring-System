@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="js/backend-auth.js" defer></script>
+    <script src="js/session-actions.js" defer></script>
+    <script src="js/admin-navigation.js" defer></script>
+    <script src="js/admin-profile.js" defer></script>
+    <script src="js/admin-dashboard.js" defer></script>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo-details">
+            <span class="name"><h2>GROUP 9</h2></span>
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="#dashboard"><span class="link-name">Dashboard</span></a></li>
+            <li><a href="#attendance"><span class="link-name">Attendance</span></a></li>
+            <li><a href="#students"><span class="link-name">Students</span></a></li>
+            <li id="student-accounts-nav" hidden>
+                <a href="admin-student-accounts.html"><span class="link-name">Account Management</span></a>
+            </li>
+            <li><a href="#reports"><span class="link-name">Reports</span></a></li>
+            <li><a href="#analytics"><span class="link-name">Analytics</span></a></li>
+            <li><a href="index.html"><span class="link-name">Logout</span></a></li>
+        </ul>
+
+    </aside>
+
+    <div class="home-section">
+        <div class="home-content">
+            <button class="menu" type="button" aria-label="Close sidebar" aria-expanded="true">
+                ☰
+            </button>
+            <span class="text">Menu</span>
+        </div>
+    </div>
+
+    <main class="dashboard" id="dashboard">
+        <header class="dashboard-header">
+            <div>
+                <p class="eyebrow">Admin Dashboard</p>
+                <h1>Attendance Overview</h1>
+            </div>
+            <div class="admin-profile">
+                <button class="avatar" id="admin-avatar-button" type="button"
+                        aria-label="Upload profile picture" title="Upload or change profile picture">
+                    <span id="admin-avatar-initials">AD</span>
+                    <img id="admin-avatar-image" alt="" hidden>
+                </button>
+                <input id="admin-avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                <div class="admin-profile-info">
+                    <strong id="admin-account-name">Loading account...</strong>
+                    <small id="admin-account-access">Loading access...</small>
+                    <button class="profile-picture-remove" id="admin-avatar-remove" type="button" hidden>
+                        Remove photo
+                    </button>
+                    <small class="profile-message" id="admin-profile-message" role="status" aria-live="polite" hidden></small>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-overview">
+            <div class="stats">
+
+                <div class="card">
+                    <span class="card-label">Total Students</span>
+                    <h1 id="total-students">0</h1>
+                </div>
+
+                <div class="card">
+                    <span class="card-label">Present</span>
+                    <h1 id="present-count">0</h1>
+                </div>
+
+                <div class="card">
+                    <span class="card-label">Absent</span>
+                    <h1 id="absent-count">0</h1>
+                </div>
+
+                <div class="card">
+                    <span class="card-label">Late</span>
+                    <h1 id="late-count">0</h1>
+                </div>
+            </div>
+
+            <section class="panel health-panel" id="analytics">
+                <p class="eyebrow">Daily Attendance</p>
+                <h2>Attendance Chart</h2>
+                <div class="attendance-chart-wrap">
+                    <div class="attendance-chart" role="img" aria-label="Attendance pie chart">
+                        <div class="attendance-chart-center">
+                            <strong id="attendance-rate">0%</strong>
+                            <span>Attendance</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-legend">
+                    <div><span class="legend-dot present-dot"></span><span>Present</span><strong id="chart-present">0%</strong></div>
+                    <div><span class="legend-dot late-dot"></span><span>Late</span><strong id="chart-late">0%</strong></div>
+                    <div><span class="legend-dot absent-dot"></span><span>Absent</span><strong id="chart-absent">0%</strong></div>
+                </div>
+            </section>
+        </div>
+
+        <div class="dashboard-grid" id="attendance">
+            <section class="panel attendance-section">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Manage Records</p>
+                        <h2>Attendance Entry</h2>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label class="attendance-date-field">
+                        Attendance Date
+                        <div class="date-navigation">
+                            <button class="date-nav-btn" id="previous-day" type="button" aria-label="Previous day">&#8249;</button>
+                            <input id="attendance-date" type="date">
+                            <button class="date-nav-btn" id="next-day" type="button" aria-label="Next day">&#8250;</button>
+                        </div>
+                    </label>
+
+                    <label>
+                        Subject
+                        <select id="attendance-subject">
+                            <option value="">Loading subjects...</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Track
+                        <select id="track-filter">
+                            <option value="">All Tracks</option>
+                            <option value="STEM">STEM</option>
+                            <option value="ABM">ABM</option>
+                            <option value="HUMSS">HUMSS</option>
+                            <option value="GAS">GAS</option>
+                            <option value="Arts & Design">Arts &amp; Design</option>
+                            <option value="ICT">ICT</option>
+                            <option value="HE">HE</option>
+                            <option value="Sports Track">Sports Track</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Grade Level
+                        <select id="grade-filter">
+                            <option value="">All Grades</option>
+                            <option value="11">Grade 11</option>
+                            <option value="12">Grade 12</option>
+                        </select>
+                    </label>
+
+                    <label>
+                        Section
+                        <select id="section-filter">
+                            <option value="">All Sections</option>
+                            <option value="A">Section A</option>
+                            <option value="B">Section B</option>
+                            <option value="C">Section C</option>
+                        </select>
+                    </label>
+
+                    <button class="load-btn" id="load-students" type="button">Load Students</button>
+                </div>
+                <p class="attendance-message" id="attendance-message" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="panel student-list" id="students">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Choose a subject</p>
+                        <h2>Attendance Roster</h2>
+                        <p class="attendance-print-date" id="attendance-print-date"></p>
+                    </div>
+                    <div class="student-list-actions">
+                        <button class="no-class-btn" id="no-class-button" type="button">No Classes / Holiday</button>
+                        <button class="no-class-btn" id="print-attendance" type="button">Print Subject Attendance</button>
+                        <span class="student-count">0 Students</span>
+                    </div>
+                </div>
+                <div class="student-rows"></div>
+                <button class="save-btn" type="button">Save Attendance</button>
+            </section>
+        </div>
+
+    </main>
+
+</body>
+</html>
