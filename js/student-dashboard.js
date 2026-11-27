@@ -1,0 +1,262 @@
+const calendar = document.querySelector(".calendar");
+const calendarTitle = document.querySelector("#calendar-title");
+const previousMonthButton = document.querySelector("#previous-month");
+const nextMonthButton = document.querySelector("#next-month");
+const attendanceMessage = document.querySelector("#student-attendance-message");
+const today = new Date();
+let displayedDate = new Date(today.getFullYear(), today.getMonth(), 1);
+let loggedInUser = JSON.parse(sessionStorage.getItem("loggedInUser") || "null");
+let attendanceRecords = [];
+
+function getLocalDateString(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+
+function setAttendanceMessage(message, kind) {
+    attendanceMessage.textContent = message;
+    attendanceMessage.className = `attendance-message${kind ? ` ${kind}` : ""}`;
+    attendanceMessage.hidden = !message;
+}
+
+function getRecordsForDate(dateKey) {
+    return attendanceRecords.filter((entry) => entry.attendanceDate === dateKey);
+}
+
+function getStudentStatus(dateKey) {
+    const dayEntries = getRecordsForDate(dateKey);
+    if (dayEntries.length === 0) {
+        return null;
+    }
+
+    const statuses = dayEntries.map((entry) => entry.status);
+    if (statuses.includes("Absent")) {
+        return "Absent";
+    }
+    if (statuses.includes("Late")) {
+        return "Late";
+    }
+    if (statuses.includes("Present")) {
+        return "Present";
+    }
+    return "No Class";
+}
+
+function getAttendanceEntries() {
+    return attendanceRecords
+        .filter((entry) => ["Present", "Late", "Absent"].includes(entry.status))
+        .sort((first, second) => {
+            const dateOrder = second.attendanceDate.localeCompare(first.attendanceDate);
+            return dateOrder || String(first.subjectName).localeCompare(String(second.subjectName));
+        });
+}
+
+function getAttendanceClass(dateKey) {
+    const status = getStudentStatus(dateKey);
+    return status ? status === "No Class" ? "noclass" : status.toLowerCase() : "noclass";
+}
+
+function renderCalendar() {
+    const year = displayedDate.getFullYear();
+    const month = displayedDate.getMonth();
+    const firstWeekday = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const monthName = displayedDate.toLocaleString("default", { month: "long" });
+    const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    calendar.replaceChildren();
+    calendarTitle.textContent = `${monthName} ${year}`;
+
+    weekdays.forEach((weekday) => {
+        const header = document.createElement("div");
+        header.className = "day weekday";
+        header.textContent = weekday;
+        calendar.append(header);
+    });
+
+    for (let index = 0; index < firstWeekday; index++) {
+        const blank = document.createElement("div");
+        blank.className = "day blank";
+        calendar.append(blank);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dateKey = getLocalDateString(new Date(year, month, day));
+        const dateEntries = getRecordsForDate(dateKey);
+        const dateCell = document.createElement("div");
+        dateCell.className = `day ${getAttendanceClass(dateKey)}`;
+        dateCell.textContent = day;
+        dateCell.title = dateEntries.length
+            ? dateEntries.map((entry) => `${entry.subjectName}: ${entry.status}`).join("\n")
+            : "No record";
+
+        if (year === today.getFullYear() && month === today.getMonth() && day === today.getDate()) {
+            dateCell.classList.add("today");
+        }
+        calendar.append(dateCell);
+    }
+}
+
+function renderAttendanceSummary() {
+    const entries = getAttendanceEntries();
+    const present = entries.filter((entry) => entry.status === "Present").length;
+    const late = entries.filter((entry) => entry.status === "Late").length;
+    const absent = entries.filter((entry) => entry.status === "Absent").length;
+    const total = entries.length;
+    const attendanceRate = total ? Math.round(((present + late) / total) * 100) : 0;
+
+    document.querySelector("#student-attendance-rate").textContent = `${attendanceRate}%`;
+    document.querySelector("#student-present-count").textContent = present;
+    document.querySelector("#student-late-count").textContent = late;
+    document.querySelector("#student-absent-count").textContent = absent;
+
+    const absenceAlert = document.querySelector("#absence-alert");
+    absenceAlert.hidden = absent < 3;
+    if (!absenceAlert.hidden) {
+        document.querySelector("#absence-alert-text").textContent =
+            `You have ${absent} recorded absences. Please contact your instructor if you need support.`;
+    }
+
+    const score = document.querySelector(".health .score");
+    const healthStatus = document.querySelector("#attendance-health-status");
+    score.textContent = `${attendanceRate}%`;
+    if (total === 0) {
+        healthStatus.textContent = "No attendance records";
+    } else if (attendanceRate >= 90) {
+        healthStatus.textContent = "Excellent";
+    } else if (attendanceRate >= 75) {
+        healthStatus.textContent = "Good";
+    } else {
+        healthStatus.textContent = "Needs Improvement";
+    }
+
+    const historyBody = document.querySelector("#attendance-history-body");
+    historyBody.replaceChildren();
+    entries.slice(0, 10).forEach((entry) => {
+        const row = document.createElement("tr");
+        const dateCell = document.createElement("td");
+        const subjectCell = document.createElement("td");
+        const statusCell = document.createElement("td");
+        const displayDate = new Date(`${entry.attendanceDate}T12:00:00`);
+
+        dateCell.textContent = displayDate.toLocaleDateString("default", {
+            month: "short",
+            day: "numeric",
+            year: "numeric"
+        });
+        subjectCell.textContent = entry.subjectName || "Subject";
+        statusCell.textContent = entry.status;
+        row.append(dateCell, subjectCell, statusCell);
+        historyBody.append(row);
+    });
+
+    if (entries.length === 0) {
+        const emptyRow = document.createElement("tr");
+        const emptyCell = document.createElement("td");
+        emptyCell.colSpan = 3;
+        emptyCell.textContent = "No attendance records";
+        emptyRow.append(emptyCell);
+        historyBody.append(emptyRow);
+    }
+}
+
+function renderHeatMap() {
+    const heatmap = document.querySelector(".heatmap");
+    heatmap.replaceChildren();
+    const year = displayedDate.getFullYear();
+    const month = displayedDate.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let day = 1; day <= 28; day++) {
+        const cell = document.createElement("div");
+        cell.className = "box";
+
+        if (day <= daysInMonth) {
+            const status = getStudentStatus(getLocalDateString(new Date(year, month, day)));
+            if (status === "No Class") {
+                cell.classList.add("gray");
+            } else if (status) {
+                cell.classList.add(status === "Present" ? "green" : status === "Absent" ? "red" : "yellow");
+            } else {
+                cell.classList.add("gray");
+            }
+            cell.title = `${day}: ${status || "No record"}`;
+        } else {
+            cell.classList.add("gray");
+        }
+        heatmap.append(cell);
+    }
+}
+
+function renderDashboard() {
+    renderCalendar();
+    renderAttendanceSummary();
+    renderHeatMap();
+}
+
+async function loadAttendanceHistory() {
+    setAttendanceMessage("Loading your attendance records...");
+    try {
+        const response = await window.attendanceAuth.requestJson("/api/student/attendance");
+        if (!Array.isArray(response)) {
+            throw new Error("The attendance history response was invalid.");
+        }
+        attendanceRecords = response;
+        setAttendanceMessage(
+            attendanceRecords.length
+                ? `${attendanceRecords.length} subject attendance ${attendanceRecords.length === 1 ? "record" : "records"} loaded.`
+                : "No attendance records have been recorded for you yet."
+        );
+        renderDashboard();
+    } catch (error) {
+        attendanceRecords = [];
+        setAttendanceMessage(`Could not load attendance history: ${error.message}`, "error");
+        renderDashboard();
+    }
+}
+
+if (!loggedInUser || loggedInUser.role !== "student") {
+    window.location.replace("login-student.html");
+} else {
+    window.attendanceAuth.requestJson("/api/auth/me")
+        .then(async (account) => {
+            if (account.authority !== "ROLE_STUDENT") {
+                sessionStorage.removeItem("loggedInUser");
+                window.location.replace("login-student.html");
+                return;
+            }
+            if (account.mustChangePassword) {
+                window.location.replace("student-account.html");
+                return;
+            }
+            loggedInUser = {
+                ...loggedInUser,
+                name: account.fullName
+            };
+            sessionStorage.setItem("loggedInUser", JSON.stringify(loggedInUser));
+            const headerTitle = document.querySelector(".header h1");
+            if (headerTitle) {
+                headerTitle.textContent = `Welcome ${loggedInUser.name}`;
+            }
+            await loadAttendanceHistory();
+        })
+        .catch((error) => {
+            sessionStorage.removeItem("loggedInUser");
+            window.alert(`Your student session could not be verified: ${error.message}`);
+            window.location.replace("login-student.html");
+        });
+}
+
+previousMonthButton.addEventListener("click", () => {
+    displayedDate = new Date(displayedDate.getFullYear(), displayedDate.getMonth() - 1, 1);
+    renderDashboard();
+});
+
+nextMonthButton.addEventListener("click", () => {
+    displayedDate = new Date(displayedDate.getFullYear(), displayedDate.getMonth() + 1, 1);
+    renderDashboard();
+});
+
+renderDashboard();

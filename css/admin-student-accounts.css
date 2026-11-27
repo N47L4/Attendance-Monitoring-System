@@ -1,0 +1,245 @@
+body {
+    padding: 0;
+}
+
+.admin-account-page {
+    width: calc(100% - 324px);
+    max-width: 1040px;
+    margin: 80px 24px 30px 300px;
+    padding: 0;
+}
+
+.sidebar .nav-links li.active {
+    background: #873dff;
+    box-shadow: 0 0 18px rgba(135, 61, 255, .8);
+}
+
+.sidebar .nav-links li.active a .link-name {
+    font-weight: 600;
+}
+
+.sidebar.close ~ .admin-account-page {
+    width: calc(100% - 48px);
+    max-width: 1040px;
+    margin: 80px auto 30px;
+    padding: 0;
+}
+
+.management-section {
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #354d7e;
+}
+
+.management-section details {
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid #354d7e;
+    border-radius: 12px;
+    background: rgba(16, 34, 79, .55);
+}
+
+.management-section summary {
+    color: #fff;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.management-section .section-heading {
+    margin-bottom: 16px;
+}
+
+.management-form {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    margin: 18px 0;
+}
+
+.management-form button {
+    align-self: end;
+}
+
+.subject-form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+}
+
+.archive-subject-button {
+    background: #8c4a28;
+}
+
+.archive-subject-button:hover:not(:disabled) {
+    background: #a95a32;
+}
+
+.archive-subject-button:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.account-search {
+    display: grid;
+    max-width: 360px;
+    gap: 7px;
+    margin-top: 16px;
+    color: #c9b6ef;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.table-wrap {
+    margin-top: 14px;
+    overflow-x: auto;
+}
+
+.student-accounts-table-wrap {
+    max-height: 266px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.student-accounts-table-wrap thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #10224f;
+}
+
+.management-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.management-table th,
+.management-table td {
+    padding: 10px;
+    border-bottom: 1px solid #354d7e;
+    vertical-align: middle;
+}
+
+.management-table th {
+    color: #c9b6ef;
+    white-space: nowrap;
+}
+
+.management-table td {
+    overflow-wrap: anywhere;
+}
+
+.management-table .action-cell {
+    min-width: 245px;
+    white-space: nowrap;
+}
+
+.management-table button {
+    min-height: 36px;
+    margin: 2px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.management-table button.secondary-button {
+    background: #354d7e;
+}
+
+.enrollment-editor,
+.temporary-password-panel {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid rgba(135, 61, 255, .65);
+    border-radius: 15px;
+    background: #071438;
+}
+
+.enrollment-editor fieldset {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid #354d7e;
+    border-radius: 10px;
+}
+
+.enrollment-editor legend {
+    padding: 0 6px;
+    color: #c9b6ef;
+    font-weight: 700;
+}
+
+.subject-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-weight: 400;
+}
+
+.subject-option input {
+    width: 18px;
+    min-height: 18px;
+    margin-top: 2px;
+}
+
+.temporary-password-panel label {
+    display: grid;
+    gap: 7px;
+    margin: 14px 0;
+    color: #c9b6ef;
+    font-weight: 700;
+}
+
+.temporary-password-panel input {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px;
+    border: 1px solid #354d7e;
+    border-radius: 8px;
+    background: #10224f;
+    color: #fff;
+}
+
+@media (max-width: 900px) {
+    .admin-account-page {
+        width: calc(100% - 220px);
+        margin: 0 0 0 220px;
+        padding: 80px 20px 30px;
+    }
+
+    .sidebar.close ~ .admin-account-page {
+        width: 100%;
+        margin-left: 0;
+        padding-left: 20px;
+    }
+
+    .sidebar.close ~ .admin-account-page {
+        width: calc(100% - 40px);
+        margin: 0 auto;
+        padding: 80px 0 30px;
+    }
+}
+
+@media (max-width: 620px) {
+    .admin-account-page,
+    .sidebar.close ~ .admin-account-page {
+        width: 100%;
+        margin: 70px 0 0;
+        padding: 12px;
+    }
+
+    .management-section .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .management-section details {
+        padding: 12px;
+    }
+
+    .enrollment-editor,
+    .temporary-password-panel {
+        padding: 14px;
+    }
+}

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Management</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/account-setup.css">
+    <link rel="stylesheet" href="css/admin-student-accounts.css">
+    <script src="js/backend-auth.js" defer></script>
+    <script src="js/session-actions.js" defer></script>
+    <script src="js/admin-navigation.js" defer></script>
+    <script src="js/admin-student-accounts.js" defer></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo-details">
+            <span class="name"><h2>GROUP 9</h2></span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="admin-dashboard.html#dashboard"><span class="link-name">Dashboard</span></a></li>
+            <li><a href="admin-dashboard.html#attendance"><span class="link-name">Attendance</span></a></li>
+            <li><a href="admin-dashboard.html#students"><span class="link-name">Students</span></a></li>
+            <li class="active">
+                <a href="admin-student-accounts.html" aria-current="page">
+                    <span class="link-name">Account Management</span>
+                </a>
+            </li>
+            <li><a href="admin-dashboard.html#reports"><span class="link-name">Reports</span></a></li>
+            <li><a href="admin-dashboard.html#analytics"><span class="link-name">Analytics</span></a></li>
+            <li><a href="index.html"><span class="link-name">Logout</span></a></li>
+        </ul>
+    </aside>
+
+    <div class="home-section">
+        <div class="home-content">
+            <button class="menu" type="button" aria-label="Close sidebar" aria-expanded="true">☰</button>
+            <span class="text">Menu</span>
+        </div>
+    </div>
+
+    <main class="dashboard page admin-account-page">
+        <header class="page-header">
+            <p class="eyebrow">Master Admin</p>
+            <h1>Account Management</h1>
+            <p>Create and manage student and ordinary admin accounts, subject offerings, and student enrollments.</p>
+        </header>
+
+        <p class="message" id="session-message" aria-live="polite">Checking admin session...</p>
+
+        <section class="panel" id="account-panel" hidden>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Roster import</p>
+                    <h2>Create student accounts in bulk</h2>
+                </div>
+                <button class="secondary-button" id="logout-button" type="button">Sign out</button>
+            </div>
+            <p class="help-text">
+                Choose the sanitized CSV file. The importer needs Student ID, username, full name, grade, track,
+                and section. It ignores passwords and subjects. It creates a unique temporary password for each
+                student; students must change it at first sign-in.
+            </p>
+            <form id="bulk-import-form">
+                <label class="wide-field">
+                    Student roster CSV
+                    <input name="roster" type="file" accept=".csv,text/csv" required>
+                </label>
+                <button class="wide-field" type="submit">Import student accounts</button>
+            </form>
+            <p class="message" id="import-message" aria-live="polite"></p>
+            <section id="credentials-panel" hidden>
+                <h3>Temporary passwords — save and distribute privately</h3>
+                <p class="help-text">This list is shown only once here. Download it, give each student only their own row, then delete the file.</p>
+                <button class="secondary-button" id="download-credentials" type="button">Download credentials CSV</button>
+                <div class="credential-table-wrap">
+                    <table class="credential-table">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Username</th>
+                                <th>Name</th>
+                                <th>Temporary password</th>
+                            </tr>
+                        </thead>
+                        <tbody id="credentials-list"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="single-account-section">
+                    <p class="eyebrow">One student</p>
+                    <h2>Add a single student</h2>
+                    <form id="student-account-form">
+                        <label>
+                            Student ID
+                            <input name="studentId" type="text" maxlength="30" required>
+                        </label>
+                        <label>
+                            Username
+                            <input name="username" type="text" maxlength="50" autocomplete="off" required>
+                        </label>
+                        <label class="wide-field">
+                            Full name
+                            <input name="fullName" type="text" maxlength="100" required>
+                        </label>
+                        <label>
+                            Grade
+                            <select name="grade" required>
+                                <option value="">Select grade</option>
+                                <option value="11">Grade 11</option>
+                                <option value="12">Grade 12</option>
+                            </select>
+                        </label>
+                        <label>
+                            Track
+                            <select name="track" required>
+                                <option value="">Select track</option>
+                                <option value="STEM">STEM</option>
+                                <option value="ABM">ABM</option>
+                                <option value="HUMSS">HUMSS</option>
+                                <option value="GAS">GAS</option>
+                                <option value="Arts &amp; Design">Arts &amp; Design</option>
+                                <option value="ICT">ICT</option>
+                                <option value="HE">HE</option>
+                                <option value="Sports Track">Sports Track</option>
+                            </select>
+                        </label>
+                        <label>
+                            Section
+                            <select name="section" required>
+                                <option value="">Select section</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                            </select>
+                        </label>
+                        <label class="wide-field">
+                            Initial password (8–72; maximum 72 UTF-8 bytes)
+                            <input name="initialPassword" type="password" minlength="8" maxlength="72"
+                                   autocomplete="new-password" required>
+                        </label>
+                        <button class="wide-field" type="submit">Create student account</button>
+                    </form>
+                    <p class="message" id="account-message" aria-live="polite"></p>
+            </section>
+
+            <section class="management-section">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">Master Admin controls</p>
+                        <h2>Accounts and subjects</h2>
+                    </div>
+                    <button class="secondary-button" id="refresh-management-data" type="button">Refresh lists</button>
+                </div>
+                <p class="message" id="management-message" aria-live="polite"></p>
+
+                <details open>
+                    <summary>Student accounts</summary>
+                    <label class="account-search">
+                        Search students
+                        <input id="student-account-search" type="search" placeholder="Name, ID, or username">
+                    </label>
+                    <div class="table-wrap student-accounts-table-wrap">
+                        <table class="management-table">
+                            <thead>
+                                <tr>
+                                    <th>Student ID</th>
+                                    <th>Name</th>
+                                    <th>Username</th>
+                                    <th>Class</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="managed-students-list"></tbody>
+                        </table>
+                    </div>
+                </details>
+
+                <section class="enrollment-editor" id="enrollment-editor" hidden>
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">Student subject enrollment</p>
+                            <h3 id="enrollment-student-name"></h3>
+                        </div>
+                        <button class="secondary-button" id="close-enrollment-editor" type="button">Close</button>
+                    </div>
+                    <form id="enrollment-form">
+                        <fieldset id="subject-enrollment-options">
+                            <legend>Subjects assigned to this student</legend>
+                        </fieldset>
+                        <button type="submit">Save subject enrollments</button>
+                    </form>
+                    <p class="message" id="enrollment-message" aria-live="polite"></p>
+                </section>
+
+                <details>
+                    <summary>Ordinary admin accounts</summary>
+                    <form id="admin-account-form" class="management-form">
+                        <label>
+                            Full name
+                            <input name="fullName" type="text" maxlength="100" required>
+                        </label>
+                        <label>
+                            Username
+                            <input name="username" type="text" maxlength="50" autocomplete="off" required>
+                        </label>
+                        <label>
+                            Admin role
+                            <select name="position" required>
+                                <option value="">Select role</option>
+                                <option value="admissions">Admissions</option>
+                                <option value="professor">Professor</option>
+                                <option value="head_department">Head Department</option>
+                            </select>
+                        </label>
+                        <button type="submit">Create admin account</button>
+                    </form>
+                    <p class="message" id="admin-account-message" aria-live="polite"></p>
+                    <div class="table-wrap">
+                        <table class="management-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Username</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="managed-admins-list"></tbody>
+                        </table>
+                    </div>
+                </details>
+
+                <details>
+                    <summary>Subject offerings</summary>
+                    <form id="subject-form" class="management-form">
+                        <label>
+                            Subject name
+                            <input name="subjectName" type="text" maxlength="100" required>
+                        </label>
+                        <label>
+                            Grade (optional)
+                            <select name="grade">
+                                <option value="">Select grade</option>
+                                <option value="11">Grade 11</option>
+                                <option value="12">Grade 12</option>
+                            </select>
+                        </label>
+                        <label>
+                            Track (optional)
+                            <select name="track">
+                                <option value="">Select track</option>
+                                <option value="STEM">STEM</option>
+                                <option value="ABM">ABM</option>
+                                <option value="HUMSS">HUMSS</option>
+                                <option value="GAS">GAS</option>
+                                <option value="Arts &amp; Design">Arts &amp; Design</option>
+                                <option value="ICT">ICT</option>
+                                <option value="HE">HE</option>
+                                <option value="Sports Track">Sports Track</option>
+                            </select>
+                        </label>
+                        <label>
+                            Section (optional)
+                            <select name="section">
+                                <option value="">Select section</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                            </select>
+                        </label>
+                        <label>
+                            Subject to archive
+                            <select id="subject-to-archive">
+                                <option value="">Select subject</option>
+                            </select>
+                        </label>
+                        <div class="subject-form-actions">
+                            <button type="submit">Add subject offering</button>
+                            <button class="archive-subject-button" id="archive-subject-button"
+                                    type="button" disabled>Archive selected subject</button>
+                        </div>
+                    </form>
+                    <p class="message" id="subject-message" aria-live="polite"></p>
+                    <div class="table-wrap">
+                        <table class="management-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Grade</th>
+                                    <th>Track</th>
+                                    <th>Section</th>
+                                </tr>
+                            </thead>
+                            <tbody id="managed-subjects-list"></tbody>
+                        </table>
+                    </div>
+                    <h3>Archived subject offerings</h3>
+                    <div class="table-wrap">
+                        <table class="management-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Grade</th>
+                                    <th>Track</th>
+                                    <th>Section</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="archived-subjects-list"></tbody>
+                        </table>
+                    </div>
+                </details>
+            </section>
+
+            <section class="panel temporary-password-panel" id="temporary-password-panel" hidden>
+                <h2>Temporary password</h2>
+                <p id="temporary-password-label"></p>
+                <label>
+                    Copy and share this privately; it is displayed only once.
+                    <input id="temporary-password-value" type="text" readonly>
+                </label>
+                <button class="secondary-button" id="dismiss-temporary-password" type="button">I've saved it</button>
+            </section>
+        </section>
+    </main>
+</body>
+</html>
