@@ -1,0 +1,35 @@
+package com.attendance.backend;
+
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+
+class SecurityConfigurationTests {
+    @Test
+    void allowsCrossOriginStudentProfileUpdates() {
+        CorsConfigurationSource source =
+                new SecurityConfiguration().corsConfigurationSource("http://localhost:5500");
+        MockHttpServletRequest request = new MockHttpServletRequest("PUT", "/api/student/account");
+
+        CorsConfiguration configuration = source.getCorsConfiguration(request);
+
+        assertNotNull(configuration);
+        assertTrue(configuration.getAllowedMethods().contains("PUT"));
+    }
+
+    @Test
+    void allowsCrossOriginSubjectDeletions() {
+        CorsConfigurationSource source =
+                new SecurityConfiguration().corsConfigurationSource("http://localhost:5500");
+        MockHttpServletRequest request = new MockHttpServletRequest("DELETE", "/api/admin/management/subjects/1");
+
+        CorsConfiguration configuration = source.getCorsConfiguration(request);
+
+        assertNotNull(configuration);
+        assertTrue(configuration.getAllowedMethods().contains("DELETE"));
+    }
+}
