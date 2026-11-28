@@ -1,0 +1,130 @@
+# How to Run the Attendance Monitoring System
+
+Follow these steps in order. You need **Java 21**, **MySQL Server**, and **VS Code with Live Server**.
+
+## Before you start: check the database
+
+The backend uses a MySQL database named `attendance_monitoring`. It checks that the database tables exist, but it does not create them for you.
+
+If you already set up this project’s database in MySQL Workbench, keep using it. Run these scripts only if their table or column is missing, and only once:
+
+- `backend\sql\add-admin-profile-picture.sql`
+- `backend\sql\add-subject-attendance.sql`
+- `backend\sql\add-subject-archive.sql`
+
+**Important:** The checked-in `backend\sql\add-master-admin-management.sql` is not a setup script right now; it contains only `SELECT * FROM attendance`. If the management schema is already installed in your database, do not run that file again. A new database cannot be set up from this project’s SQL files alone because its complete original schema is not included.
+
+## Start the system
+
+### 1. Start MySQL
+
+Start **MySQL Server**. You can check that it is running by opening MySQL Workbench and connecting to your local server.
+
+### 2. Start the backend
+
+Open a **PowerShell terminal** in VS Code. Replace the example values with the same username and password you use to connect in MySQL Workbench, then run these commands:
+
+```powershell
+cd "C:\Users\junio\OneDrive\Documents\Beta Testing\attending-monitoring-system\backend"
+$env:DB_USERNAME = "YOUR_MYSQL_USERNAME"
+$env:DB_PASSWORD = "YOUR_MYSQL_PASSWORD"
+.\mvnw.cmd spring-boot:run
+```
+
+Do not type `YOUR_MYSQL_USERNAME` or `YOUR_MYSQL_PASSWORD` literally. `attendance_monitoring` is the database name, not your MySQL username. These settings apply only to this terminal.
+
+Keep this terminal open. The backend is ready when the log says Tomcat started on port `8080`.
+
+**Important:** Set the username and password in the same terminal before starting Spring Boot. If you open a new terminal later, set them again. Do not save your real password in this guide or in project files.
+
+### 3. Start the website
+
+1. In VS Code, open the project folder.
+2. Find `index.html` in the file list.
+3. Right-click it and choose **Open with Live Server** (or click **Go Live**).
+4. Open the page Live Server launches. The usual address is `http://127.0.0.1:5500/`.
+5. Sign in as an admin. For students, use the **Login as Student** link.
+
+Keep both MySQL and the backend running while you use the website. Do not open `index.html` directly from File Explorer.
+
+### 4. Check the connection
+
+Open this address in your browser:
+
+```text
+http://127.0.0.1:8080/api/health/database
+```
+
+If it is working, you will see:
+
+```json
+{"status":"connected"}
+```
+
+### Stop the system
+
+- Stop the backend by clicking its terminal and pressing **Ctrl+C**.
+- Stop Live Server by clicking **Port: 5500** in VS Code’s bottom bar.
+
+## If something goes wrong
+
+- **The log says `Access denied for user '${DB_USERNAME}'`:** The MySQL username variable was not set. Repeat Step 2 in the same PowerShell terminal, using your real MySQL credentials.
+- **The log says `Access denied for user '...'`:** Check that the username and password are correct.
+- **The log says a table or column is missing:** The database setup is incomplete. Check the database section above; Spring Boot does not create missing tables.
+- **The website cannot connect:** Make sure MySQL, Spring Boot, and Live Server are all running. Open the site using Live Server, not a `file://` address.
+- **The website shows a 403 error:** Sign out and sign in again with an account that has permission.
+
+## System structure
+
+### How the parts connect
+
+```text
+Website in your browser
+        │
+        │ API requests
+        ▼
+Spring Boot backend (port 8080)
+        │
+        │ database connection
+        ▼
+MySQL database: attendance_monitoring
+```
+
+### Main project files
+
+```text
+attending-monitoring-system/
+├── index.html                   Admin sign-in
+├── login-student.html           Student sign-in
+├── admin-dashboard.html         Admin dashboard and attendance
+├── admin-account.html           Admin account page
+├── admin-student-accounts.html  Master Admin: accounts and subjects
+├── student-dashboard.html       Student attendance history
+├── student-account.html         Student account page
+├── css/                         Website styles
+├── js/                          Website scripts and API connection
+└── backend/
+    ├── pom.xml                  Java project setup
+    ├── mvnw.cmd                 Build/run helper for Windows
+    ├── src/main/java/           Spring Boot API and database logic
+    ├── src/main/resources/      Backend settings
+    ├── src/test/java/           Backend tests
+    └── sql/                     Database update scripts
+```
+
+### Main database tables
+
+| Table | What it stores |
+|---|---|
+| `admin` | Admin sign-in, role, account status, and profile picture |
+| `student` | Student sign-in, name, class, and account status |
+| `subject` | Subject name, class details, and whether it is archived |
+| `student_subject_enrollment` | Which students take which subjects, and enrollment dates |
+| `subject_attendance` | A student's attendance status for a subject on a date |
+
+```text
+student ── enrollment ── subject
+student ── attendance ─── subject
+```
+
+Attendance belongs to both a student and a subject. Archiving a subject hides it from active lists but keeps its enrollment and attendance history.
