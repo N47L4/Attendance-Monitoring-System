@@ -38,7 +38,7 @@ class SecurityConfigurationTests {
         CorsConfigurationSource source =
                 new SecurityConfiguration().corsConfigurationSource("http://localhost:5500");
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/auth/csrf");
-        request.addHeader("Origin", "https://attendance-monitoring-system-b72l.onrender.com");
+        request.addHeader("Origin", "https://attendance-monitoring-system-b721.onrender.com");
 
         CorsConfiguration configuration = source.getCorsConfiguration(request);
 

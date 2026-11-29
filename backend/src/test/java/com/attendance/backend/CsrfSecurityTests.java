@@ -1,11 +1,15 @@
 package com.attendance.backend;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import jakarta.servlet.http.Cookie;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,13 +48,21 @@ class CsrfSecurityTests {
                 .andExpect(status().isOk())
                 .andReturn();
         Cookie csrfCookie = csrfResult.getResponse().getCookie("XSRF-TOKEN");
+        String csrfBody = csrfResult.getResponse().getContentAsString();
 
         assertNotNull(csrfCookie);
 
         mockMvc.perform(post("/api/auth/login")
                         .cookie(csrfCookie)
-                        .header("X-XSRF-TOKEN", csrfCookie.getValue()))
+                        .header(jsonField(csrfBody, "headerName"), jsonField(csrfBody, "token")))
                 .andExpect(status().isUnauthorized());
+    }
+
+    private String jsonField(String json, String field) {
+        Matcher matcher = Pattern.compile("\"" + Pattern.quote(field) + "\"\\s*:\\s*\"([^\"]+)\"")
+                .matcher(json);
+        assertTrue(matcher.find(), "Missing JSON field: " + field);
+        return matcher.group(1);
     }
 
     @TestConfiguration

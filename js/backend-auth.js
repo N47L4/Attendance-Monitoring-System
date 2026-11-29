@@ -1,7 +1,7 @@
 (() => {
     const protocol = window.location.protocol === "https:" ? "https:" : "http:";
     const hostname = window.location.hostname || "127.0.0.1";
-    const apiBase = "https://attendance-monitoring-system-b72l.onrender.com";
+    const apiBase = "https://attendance-monitoring-system-b721.onrender.com";
 
     async function getCsrfToken() {
         const response = await fetch(`${apiBase}/api/auth/csrf`, {
@@ -11,17 +11,9 @@
             throw new Error(`Could not prepare secure sign-in (HTTP ${response.status}).`);
         }
         const csrf = await response.json();
-        const cookiePrefix = "XSRF-TOKEN=";
-        const csrfCookie = document.cookie
-            .split(";")
-            .map((cookie) => cookie.trim())
-            .find((cookie) => cookie.startsWith(cookiePrefix));
-        if (!csrfCookie) {
-            throw new Error("Could not read the CSRF cookie. Refresh the page and try again.");
-        }
         return {
             headerName: csrf.headerName,
-            token: decodeURIComponent(csrfCookie.slice(cookiePrefix.length))
+            token: csrf.token
         };
     }
 

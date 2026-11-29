@@ -51,7 +51,7 @@ public class SecurityConfiguration {
     ) {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of(frontendOrigin));
-        configuration.setAllowedOriginPatterns(List.of("http://127.0.0.1:*", "http://localhost:*", "https://attendance-monitoring-system-b72l.onrender.com"));
+        configuration.setAllowedOriginPatterns(List.of("http://127.0.0.1:*", "http://localhost:*", "https://attendance-monitoring-system-b721.onrender.com"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Accept", "Content-Type", "X-XSRF-TOKEN"));
         configuration.setAllowCredentials(true);
@@ -77,10 +77,15 @@ public class SecurityConfiguration {
             SecurityContextRepository securityContextRepository,
             CorsConfigurationSource corsConfigurationSource
     ) throws Exception {
+        CookieCsrfTokenRepository csrfTokenRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        csrfTokenRepository.setCookieCustomizer(cookie -> cookie
+                .sameSite("None")
+                .secure(true));
+
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .csrf(csrf -> csrf
-                        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                        .csrfTokenRepository(csrfTokenRepository)
                         .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
                 )
                 .securityContext(context -> context.securityContextRepository(securityContextRepository))
@@ -139,8 +144,15 @@ public class SecurityConfiguration {
         @Override
         public String resolveCsrfTokenValue(HttpServletRequest request, CsrfToken csrfToken) {
             String headerValue = request.getHeader(csrfToken.getHeaderName());
-            CsrfTokenRequestHandler handler = StringUtils.hasText(headerValue) ? this.plain : this.xor;
-            return handler.resolveCsrfTokenValue(request, csrfToken);
+            if (!StringUtils.hasText(headerValue)) {
+                return this.xor.resolveCsrfTokenValue(request, csrfToken);
+            }
+
+            String plainValue = this.plain.resolveCsrfTokenValue(request, csrfToken);
+            if (csrfToken.getToken().equals(plainValue)) {
+                return plainValue;
+            }
+            return this.xor.resolveCsrfTokenValue(request, csrfToken);
         }
     }
 }
