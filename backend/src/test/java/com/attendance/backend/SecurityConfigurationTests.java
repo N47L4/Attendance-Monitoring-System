@@ -32,4 +32,17 @@ class SecurityConfigurationTests {
         assertNotNull(configuration);
         assertTrue(configuration.getAllowedMethods().contains("DELETE"));
     }
+
+    @Test
+    void allowsRequestsFromRenderServiceOrigin() {
+        CorsConfigurationSource source =
+                new SecurityConfiguration().corsConfigurationSource("http://localhost:5500");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/auth/csrf");
+        request.addHeader("Origin", "https://attendance-monitoring-system-b72l.onrender.com");
+
+        CorsConfiguration configuration = source.getCorsConfiguration(request);
+
+        assertNotNull(configuration);
+        assertTrue(configuration.checkOrigin(request.getHeader("Origin")) != null);
+    }
 }

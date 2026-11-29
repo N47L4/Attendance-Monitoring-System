@@ -1,7 +1,7 @@
 (() => {
     const protocol = window.location.protocol === "https:" ? "https:" : "http:";
     const hostname = window.location.hostname || "127.0.0.1";
-    const apiBase = "https://attendance-monitoring-system-b721.onrender.com";
+    const apiBase = "https://attendance-monitoring-system-b72l.onrender.com";
 
     async function getCsrfToken() {
         const response = await fetch(`${apiBase}/api/auth/csrf`, {
