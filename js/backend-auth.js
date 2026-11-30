@@ -43,6 +43,13 @@
         });
         const responseText = await response.text();
         if (!response.ok) {
+            if (path === "/api/auth/login" && response.status === 401) {
+                throw new Error("Incorrect username or password.");
+            }
+            if (path === "/api/auth/login" && response.status === 403) {
+                throw new Error("Sign-in request could not be verified. Refresh the page and try again.");
+            }
+
             let message = `Request failed (HTTP ${response.status}).`;
             if (responseText) {
                 try {
