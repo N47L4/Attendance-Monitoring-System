@@ -51,7 +51,7 @@ public class SecurityConfiguration {
     ) {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of(frontendOrigin));
-        configuration.setAllowedOriginPatterns(List.of("http://127.0.0.1:*", "http://localhost:*", "https://attendance-monitoring-system-b721.onrender.com"));
+        configuration.setAllowedOriginPatterns(List.of("http://127.0.0.1:*", "http://localhost:*", "https://attendance-monitoring-system-b72l.onrender.com"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Accept", "Content-Type", "X-XSRF-TOKEN"));
         configuration.setAllowCredentials(true);
