@@ -9,6 +9,7 @@ const reportTableHead = document.querySelector(".attendance-report-table thead")
 const reportTableBody = document.querySelector(".attendance-report-table tbody");
 const studentAccountsNav = document.querySelector("#student-accounts-nav");
 const validReportStatuses = ["Present", "Late", "Absent", "No Class"];
+const reportStatusInitials = { Present: "P", Late: "L", Absent: "A" };
 
 function reportDateString(date) {
     const year = date.getFullYear();
@@ -31,7 +32,8 @@ function clearReportTable() {
 }
 
 function formatReportDate(dateString) {
-    return new Date(`${dateString}T12:00:00`).toLocaleDateString("en-GB");
+    const [, month, day] = dateString.split("-");
+    return `${month}/${day}`;
 }
 
 function renderAttendanceReport(entries) {
@@ -82,9 +84,11 @@ function renderAttendanceReport(entries) {
         dates.forEach((date) => {
             const cell = document.createElement("td");
             const status = student.statuses.get(date);
-            cell.textContent = status || "";
             if (status) {
+                cell.textContent = reportStatusInitials[status] || status;
                 cell.className = `report-status ${status.toLowerCase().replace(" ", "-")}`;
+                cell.title = status;
+                cell.setAttribute("aria-label", status);
             }
             row.append(cell);
         });
