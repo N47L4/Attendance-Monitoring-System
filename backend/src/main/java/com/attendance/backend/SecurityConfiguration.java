@@ -50,7 +50,14 @@ public class SecurityConfiguration {
             @Value("${app.frontend-origin}") String frontendOrigin
     ) {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("https://n47l4.github.io", "http://127.0.0.1:5500", "http://localhost:5500",frontendOrigin));
+        configuration.setAllowedOrigins(List.of(
+                "https://n47l4.github.io",
+                "http://ams844.duckdns.org",
+                "https://ams844.duckdns.org",
+                "http://127.0.0.1:5500",
+                "http://localhost:5500",
+                frontendOrigin
+        ));
         configuration.setAllowedOriginPatterns(List.of("http://127.0.0.1:*", "http://localhost:*", "https://attendance-monitoring-system-b72l.onrender.com"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Accept", "Content-Type", "X-XSRF-TOKEN"));
@@ -85,7 +92,6 @@ public class SecurityConfiguration {
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource))
                 .csrf(csrf -> csrf
-                        .ignoringRequestMatchers("/api/auth/**")
                         .csrfTokenRepository(csrfTokenRepository)
                         .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
                 )

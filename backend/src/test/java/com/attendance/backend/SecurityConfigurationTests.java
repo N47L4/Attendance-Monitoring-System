@@ -45,4 +45,17 @@ class SecurityConfigurationTests {
         assertNotNull(configuration);
         assertTrue(configuration.checkOrigin(request.getHeader("Origin")) != null);
     }
+
+    @Test
+    void allowsRequestsFromDuckDnsFrontend() {
+        CorsConfigurationSource source =
+                new SecurityConfiguration().corsConfigurationSource("http://localhost:5500");
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/auth/csrf");
+        request.addHeader("Origin", "http://ams844.duckdns.org");
+
+        CorsConfiguration configuration = source.getCorsConfiguration(request);
+
+        assertNotNull(configuration);
+        assertTrue(configuration.checkOrigin(request.getHeader("Origin")) != null);
+    }
 }
