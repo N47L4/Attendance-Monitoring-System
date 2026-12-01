@@ -332,15 +332,21 @@ body{
 }
 
 .present{
-    background:#6860FA;
+    background:#68C3F5;
 }
 
 .absent{
-    background:#F445A1;
+    background:#EA66A6;
 }
 
 .late{
-    background:#B669FF;
+    background:#F7C568;
+}
+
+.day.present,
+.day.absent,
+.day.late{
+    color:#071438;
 }
 
 .noclass{
@@ -353,7 +359,7 @@ body{
 
 .health .score{
     font-size:50px;
-    color:#6860FA;
+    color:#68C3F5;
     font-weight:bold;
 }
 
@@ -379,15 +385,15 @@ body{
 }
 
 .green{
-    background:#6860FA;
+    background:#68C3F5;
 }
 
 .red{
-    background:#F445A1;
+    background:#EA66A6;
 }
 
 .yellow{
-    background:#B669FF;
+    background:#F7C568;
 }
 
 .gray{

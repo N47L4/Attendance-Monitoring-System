@@ -171,7 +171,7 @@ function updateDashboard(renderRows) {
     document.querySelector("#attendance-rate").textContent = `${attendanceRate}%`;
 
     attendanceChart.style.background = total
-        ? `conic-gradient(#6860FA 0% ${presentPercent}%, #B669FF ${presentPercent}% ${lateEnd}%, #F445A1 ${lateEnd}% 100%)`
+        ? `conic-gradient(#68C3F5 0% ${presentPercent}%, #F7C568 ${presentPercent}% ${lateEnd}%, #EA66A6 ${lateEnd}% 100%)`
         : "#6c757d";
     attendanceChart.setAttribute(
         "aria-label",
