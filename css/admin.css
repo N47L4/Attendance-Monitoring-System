@@ -390,7 +390,7 @@ body{
 }
 
 .attendance-report{
-    margin-top:20px;
+    margin-top:0;
     scroll-margin-top:24px;
 }
 
@@ -452,29 +452,49 @@ body{
 
 .attendance-report-table{
     width:100%;
-    border-collapse:collapse;
+    border-collapse:separate;
+    border-spacing:0;
     white-space:nowrap;
 }
 
 .attendance-report-table th,
 .attendance-report-table td{
     padding:10px 12px;
-    border:1px solid #233b70;
+    border-right:1px solid #233b70;
+    border-bottom:1px solid #233b70;
     text-align:left;
 }
 
 .attendance-report-table thead th{
     position:sticky;
     top:0;
+    z-index:2;
     background:#10224f;
     color:#c8b0ff;
+}
+
+.attendance-report-table thead th:first-child{
+    left:0;
+    z-index:3;
+    min-width:220px;
 }
 
 .attendance-report-table tbody th{
     position:sticky;
     left:0;
+    z-index:1;
+    min-width:220px;
     background:#071438;
     font-weight:500;
+}
+
+.sidebar .nav-links li.active{
+    background:#873dff;
+    box-shadow:0 0 18px rgba(135,61,255,.8);
+}
+
+.sidebar .nav-links li.active a .link-name{
+    font-weight:600;
 }
 
 .attendance-report-table td{

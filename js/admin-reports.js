@@ -7,6 +7,7 @@ const reportMessage = document.querySelector("#report-message");
 const reportTableWrap = document.querySelector(".report-table-wrap");
 const reportTableHead = document.querySelector(".attendance-report-table thead");
 const reportTableBody = document.querySelector(".attendance-report-table tbody");
+const studentAccountsNav = document.querySelector("#student-accounts-nav");
 const validReportStatuses = ["Present", "Late", "Absent", "No Class"];
 
 function reportDateString(date) {
@@ -135,6 +136,26 @@ async function loadReportSubjects() {
     }
 }
 
+async function verifyReportPageSession() {
+    try {
+        const account = await window.attendanceAuth.requestJson("/api/auth/me");
+        if (account.authority === "ROLE_STUDENT") {
+            window.location.replace("login-student.html");
+            return false;
+        }
+        if (account.mustChangePassword) {
+            window.location.replace("admin-account.html");
+            return false;
+        }
+        studentAccountsNav.hidden = account.authority !== "ROLE_MASTER_ADMIN";
+        return true;
+    } catch (error) {
+        window.alert(`Could not verify admin session: ${error.message}`);
+        window.location.replace("index.html");
+        return false;
+    }
+}
+
 async function generateAttendanceReport() {
     clearReportTable();
     if (!reportSubject.value || !reportFromDate.value || !reportToDate.value) {
@@ -181,4 +202,8 @@ printReportButton.addEventListener("click", () => {
 });
 window.addEventListener("afterprint", () => document.body.classList.remove("printing-report"));
 
-loadReportSubjects();
+verifyReportPageSession().then((isAuthorized) => {
+    if (isAuthorized) {
+        loadReportSubjects();
+    }
+});

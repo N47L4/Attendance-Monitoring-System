@@ -374,6 +374,4 @@ noClassButton.addEventListener("click", async () => {
     updateDashboard();
     await saveAttendanceForSelectedDate();
 });
-document.querySelector("#print-attendance").addEventListener("click", () => window.print());
-
 loadSubjectsAndInitialRoster();

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Report</title>
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="js/backend-auth.js" defer></script>
+    <script src="js/session-actions.js" defer></script>
+    <script src="js/admin-navigation.js" defer></script>
+    <script src="js/admin-reports.js" defer></script>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo-details">
+            <span class="name"><h2>GROUP 9</h2></span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="admin-dashboard.html#dashboard"><span class="link-name">Dashboard</span></a></li>
+            <li><a href="admin-dashboard.html#attendance"><span class="link-name">Attendance</span></a></li>
+            <li><a href="admin-dashboard.html#students"><span class="link-name">Students</span></a></li>
+            <li id="student-accounts-nav" hidden>
+                <a href="admin-student-accounts.html"><span class="link-name">Account Management</span></a>
+            </li>
+            <li class="active"><a href="admin-reports.html" aria-current="page"><span class="link-name">Reports</span></a></li>
+            <li><a href="admin-dashboard.html#analytics"><span class="link-name">Analytics</span></a></li>
+            <li><a href="index.html"><span class="link-name">Logout</span></a></li>
+        </ul>
+    </aside>
+
+    <div class="home-section">
+        <div class="home-content">
+            <button class="menu" type="button" aria-label="Close sidebar" aria-expanded="true">☰</button>
+            <span class="text">Menu</span>
+        </div>
+    </div>
+
+    <main class="dashboard report-page">
+        <section class="panel attendance-report" aria-labelledby="attendance-report-title">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">Saved Records</p>
+                    <h1 id="attendance-report-title">Attendance Report</h1>
+                </div>
+                <button class="load-btn report-print-btn" id="print-report" type="button" disabled>Print Report</button>
+            </div>
+            <div class="report-filters">
+                <label>
+                    Subject
+                    <select id="report-subject">
+                        <option value="">Loading subjects...</option>
+                    </select>
+                </label>
+                <label>
+                    From
+                    <input id="report-from-date" type="date">
+                </label>
+                <label>
+                    To
+                    <input id="report-to-date" type="date">
+                </label>
+                <button class="load-btn" id="generate-report" type="button">Generate Report</button>
+            </div>
+            <p class="report-message" id="report-message" role="status" aria-live="polite"></p>
+            <div class="report-table-wrap">
+                <table class="attendance-report-table">
+                    <thead></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -10,7 +10,6 @@
     <script src="js/admin-navigation.js" defer></script>
     <script src="js/admin-profile.js" defer></script>
     <script src="js/admin-dashboard.js" defer></script>
-    <script src="js/admin-reports.js" defer></script>
 </head>
 <body>
 
@@ -26,7 +25,7 @@
             <li id="student-accounts-nav" hidden>
                 <a href="admin-student-accounts.html"><span class="link-name">Account Management</span></a>
             </li>
-            <li><a href="#reports"><span class="link-name">Reports</span></a></li>
+            <li><a href="admin-reports.html"><span class="link-name">Reports</span></a></li>
             <li><a href="#analytics"><span class="link-name">Analytics</span></a></li>
             <li><a href="index.html"><span class="link-name">Logout</span></a></li>
         </ul>
@@ -183,7 +182,6 @@
                     </div>
                     <div class="student-list-actions">
                         <button class="no-class-btn" id="no-class-button" type="button">No Classes / Holiday</button>
-                        <button class="no-class-btn" id="print-attendance" type="button">Print Subject Attendance</button>
                         <span class="student-count">0 Students</span>
                     </div>
                 </div>
@@ -191,40 +189,6 @@
                 <button class="save-btn" type="button">Save Attendance</button>
             </section>
         </div>
-
-        <section class="panel attendance-report" id="reports" aria-labelledby="attendance-report-title">
-            <div class="panel-heading">
-                <div>
-                    <p class="eyebrow">Saved Records</p>
-                    <h2 id="attendance-report-title">Attendance Report</h2>
-                </div>
-                <button class="load-btn report-print-btn" id="print-report" type="button" disabled>Print Report</button>
-            </div>
-            <div class="report-filters">
-                <label>
-                    Subject
-                    <select id="report-subject">
-                        <option value="">Loading subjects...</option>
-                    </select>
-                </label>
-                <label>
-                    From
-                    <input id="report-from-date" type="date">
-                </label>
-                <label>
-                    To
-                    <input id="report-to-date" type="date">
-                </label>
-                <button class="load-btn" id="generate-report" type="button">Generate Report</button>
-            </div>
-            <p class="report-message" id="report-message" role="status" aria-live="polite"></p>
-            <div class="report-table-wrap">
-                <table class="attendance-report-table">
-                    <thead></thead>
-                    <tbody></tbody>
-                </table>
-            </div>
-        </section>
 
     </main>
 
