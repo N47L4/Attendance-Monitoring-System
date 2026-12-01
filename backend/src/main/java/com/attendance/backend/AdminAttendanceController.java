@@ -37,6 +37,15 @@ public class AdminAttendanceController {
         return attendanceService.getSubjectAttendance(subjectId, attendanceDate);
     }
 
+    @GetMapping("/report")
+    public List<SubjectAttendanceReportEntry> getSubjectAttendanceReport(
+            @RequestParam("subjectId") int subjectId,
+            @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+            @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate
+    ) {
+        return attendanceService.getSubjectAttendanceReport(subjectId, fromDate, toDate);
+    }
+
     @PutMapping("/records")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void saveSubjectAttendance(@Valid @RequestBody SaveSubjectAttendanceRequest request) {

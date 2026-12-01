@@ -77,6 +77,35 @@ public class SubjectAttendanceService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public List<SubjectAttendanceReportEntry> getSubjectAttendanceReport(
+            int subjectId,
+            LocalDate fromDate,
+            LocalDate toDate
+    ) {
+        if (fromDate == null || toDate == null || fromDate.isAfter(toDate)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A valid attendance date range is required.");
+        }
+        ensureSubjectExists(subjectId);
+
+        return jdbcTemplate.query(
+                "SELECT a.attendance_date, s.student_id, s.full_name, a.status "
+                        + "FROM subject_attendance a "
+                        + "JOIN student s ON s.student_id = a.student_id "
+                        + "WHERE a.subject_id = ? AND a.attendance_date BETWEEN ? AND ? "
+                        + "ORDER BY s.full_name, s.student_id, a.attendance_date",
+                (resultSet, rowNumber) -> new SubjectAttendanceReportEntry(
+                        resultSet.getDate("attendance_date").toLocalDate(),
+                        resultSet.getString("student_id"),
+                        resultSet.getString("full_name"),
+                        resultSet.getString("status")
+                ),
+                subjectId,
+                Date.valueOf(fromDate),
+                Date.valueOf(toDate)
+        );
+    }
+
     @Transactional
     public void saveSubjectAttendance(SaveSubjectAttendanceRequest request) {
         int subjectId = request.subjectId();

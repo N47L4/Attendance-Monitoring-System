@@ -105,6 +105,40 @@ class SubjectAttendanceServiceTests {
     }
 
     @Test
+    void reportQueryReturnsSavedAttendanceWithinTheSelectedDateRange() {
+        StubJdbcTemplate jdbcTemplate = new StubJdbcTemplate(1);
+        SubjectAttendanceService service = new SubjectAttendanceService(jdbcTemplate);
+        LocalDate fromDate = LocalDate.of(2026, 11, 1);
+        LocalDate toDate = LocalDate.of(2026, 11, 30);
+
+        service.getSubjectAttendanceReport(7, fromDate, toDate);
+
+        assertTrue(jdbcTemplate.reportQuery.contains("a.attendance_date BETWEEN ? AND ?"));
+        assertTrue(jdbcTemplate.reportQuery.contains("ORDER BY s.full_name, s.student_id, a.attendance_date"));
+        assertEquals(7, jdbcTemplate.reportArguments[0]);
+        assertEquals(Date.valueOf(fromDate), jdbcTemplate.reportArguments[1]);
+        assertEquals(Date.valueOf(toDate), jdbcTemplate.reportArguments[2]);
+    }
+
+    @Test
+    void rejectsReportDateRangeWithStartAfterEnd() {
+        StubJdbcTemplate jdbcTemplate = new StubJdbcTemplate(1);
+        SubjectAttendanceService service = new SubjectAttendanceService(jdbcTemplate);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> service.getSubjectAttendanceReport(
+                        7,
+                        LocalDate.of(2026, 11, 30),
+                        LocalDate.of(2026, 11, 1)
+                )
+        );
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertTrue(jdbcTemplate.reportQuery.isEmpty());
+    }
+
+    @Test
     void rejectsUnsupportedAttendanceStatuses() {
         StubJdbcTemplate jdbcTemplate = new StubJdbcTemplate(1);
         SubjectAttendanceService service = new SubjectAttendanceService(jdbcTemplate);
@@ -153,6 +187,8 @@ class SubjectAttendanceServiceTests {
         private String subjectsQuery = "";
         private String rosterQuery = "";
         private Object[] rosterArguments = new Object[0];
+        private String reportQuery = "";
+        private Object[] reportArguments = new Object[0];
         private String enrollmentQuery = "";
         private Object[] enrollmentQueryArguments = new Object[0];
 
@@ -198,6 +234,11 @@ class SubjectAttendanceServiceTests {
 
         @Override
         public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) {
+            if (sql.startsWith("SELECT a.attendance_date, s.student_id")) {
+                reportQuery = sql;
+                reportArguments = args;
+                return List.of();
+            }
             if (sql.startsWith("SELECT s.student_id, s.full_name")) {
                 rosterQuery = sql;
                 rosterArguments = args;
