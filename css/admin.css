@@ -389,6 +389,114 @@ body{
     grid-area:students;
 }
 
+.attendance-report{
+    margin-top:20px;
+    scroll-margin-top:24px;
+}
+
+.report-filters{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:end;
+    gap:12px;
+}
+
+.report-filters label{
+    display:flex;
+    flex:1 1 180px;
+    flex-direction:column;
+    gap:8px;
+    color:#bca7e8;
+    font-size:13px;
+    font-weight:bold;
+}
+
+.report-filters input{
+    width:100%;
+    min-height:42px;
+    padding:8px 10px;
+    border:1px solid #354d7e;
+    border-radius:8px;
+    background:#10224f;
+    color:white;
+    color-scheme:dark;
+    font:inherit;
+}
+
+.report-filters .load-btn,
+.report-print-btn{
+    min-height:42px;
+    padding:0 18px;
+}
+
+.report-message{
+    margin:12px 0;
+    color:#c9b6ef;
+    font-size:14px;
+}
+
+.report-message[hidden]{
+    display:none;
+}
+
+.report-message.error{
+    color:#fca5a5;
+}
+
+.report-table-wrap{
+    max-width:100%;
+    overflow:auto;
+    border:1px solid #233b70;
+    border-radius:10px;
+}
+
+.attendance-report-table{
+    width:100%;
+    border-collapse:collapse;
+    white-space:nowrap;
+}
+
+.attendance-report-table th,
+.attendance-report-table td{
+    padding:10px 12px;
+    border:1px solid #233b70;
+    text-align:left;
+}
+
+.attendance-report-table thead th{
+    position:sticky;
+    top:0;
+    background:#10224f;
+    color:#c8b0ff;
+}
+
+.attendance-report-table tbody th{
+    position:sticky;
+    left:0;
+    background:#071438;
+    font-weight:500;
+}
+
+.attendance-report-table td{
+    color:#dce5ff;
+}
+
+.attendance-report-table .present{
+    color:#8c8aff;
+}
+
+.attendance-report-table .late{
+    color:#c78aff;
+}
+
+.attendance-report-table .absent{
+    color:#ff7fbc;
+}
+
+.attendance-report-table .no-class{
+    color:#b7c0ce;
+}
+
 .panel-heading{
     display:flex;
     align-items:center;
@@ -921,6 +1029,47 @@ select{
 
     .status-print{
         display:block;
+        color:#111;
+    }
+
+    body.printing-report .dashboard > :not(.attendance-report){
+        display:none !important;
+    }
+
+    body.printing-report .attendance-report{
+        display:block !important;
+        margin:0;
+        padding:0;
+        border:0;
+        background:white;
+        color:#111;
+        box-shadow:none;
+    }
+
+    body.printing-report .attendance-report .panel-heading,
+    body.printing-report .report-filters,
+    body.printing-report .report-message{
+        display:none !important;
+    }
+
+    body.printing-report .report-table-wrap{
+        overflow:visible;
+        border:0;
+    }
+
+    body.printing-report .attendance-report-table{
+        width:100%;
+        white-space:normal;
+        font-size:9pt;
+    }
+
+    body.printing-report .attendance-report-table th,
+    body.printing-report .attendance-report-table td,
+    body.printing-report .attendance-report-table tbody th{
+        position:static;
+        padding:5px;
+        border:1px solid #aaa;
+        background:white;
         color:#111;
     }
 }
