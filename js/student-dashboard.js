@@ -231,14 +231,25 @@ if (!loggedInUser || loggedInUser.role !== "student") {
                 window.location.replace("student-account.html");
                 return;
             }
+            const studentProfile = await window.attendanceAuth.requestJson("/api/student/account");
+            const grade = String(studentProfile.grade || "").trim();
+            const gradeLabel = /^Grade\s/i.test(grade) ? grade : grade ? `Grade ${grade}` : "";
+            const classDetails = [gradeLabel, studentProfile.track, studentProfile.section]
+                .map((detail) => String(detail || "").trim())
+                .filter(Boolean)
+                .join(" ");
             loggedInUser = {
                 ...loggedInUser,
                 name: account.fullName
             };
             sessionStorage.setItem("loggedInUser", JSON.stringify(loggedInUser));
             const headerTitle = document.querySelector(".header h1");
+            const studentClass = document.querySelector("#student-class");
             if (headerTitle) {
                 headerTitle.textContent = `Welcome ${loggedInUser.name}`;
+            }
+            if (studentClass) {
+                studentClass.textContent = classDetails || "Class details unavailable";
             }
             await loadAttendanceHistory();
         })
