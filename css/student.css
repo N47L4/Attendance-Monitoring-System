@@ -190,6 +190,21 @@ body{
     transition:margin-left 0.5s ease;
 }
 
+.dashboard.student-dashboard{
+    max-width:none;
+    width:calc(100% - 220px);
+    margin-left:220px;
+    margin-right:0;
+    padding:0 40px 40px;
+    box-sizing:border-box;
+}
+
+.sidebar.close ~ .dashboard.student-dashboard{
+    width:100%;
+    margin-left:0;
+    padding-left:190px;
+}
+
 .sidebar.close ~ .dashboard{
     margin-left:190px;
     width:calc(100% - 214px);
@@ -210,9 +225,9 @@ body{
 
 .student-overview{
     display:grid;
-    grid-template-columns:minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns:minmax(0, 1fr) minmax(260px, 300px);
     align-items:stretch;
-    gap:15px;
+    gap:20px;
     margin-bottom:20px;
 }
 
@@ -367,7 +382,9 @@ body{
     align-items:center;
     justify-content:center;
     width:100%;
+    max-width:300px;
     aspect-ratio:1;
+    justify-self:center;
 }
 
 .health .score{
@@ -379,10 +396,6 @@ body{
 .health .status{
     margin-top:10px;
     font-size:20px;
-}
-
-#analytics{
-    margin-top:20px;
 }
 
 .heatmap{
@@ -445,7 +458,19 @@ body{
         padding:80px 20px 30px;
     }
 
+    .dashboard.student-dashboard{
+        width:calc(100% - 220px);
+        margin-left:220px;
+        padding:80px 20px 30px;
+    }
+
     .sidebar.close ~ .dashboard{
+        width:100%;
+        margin-left:0;
+        padding-left:20px;
+    }
+
+    .sidebar.close ~ .dashboard.student-dashboard{
         width:100%;
         margin-left:0;
         padding-left:20px;
@@ -456,7 +481,13 @@ body{
     }
 
     .student-overview{
-        grid-template-columns:minmax(0, 2fr) minmax(0, 1fr);
+        grid-template-columns:minmax(0, 1.6fr) minmax(170px, .9fr);
+        gap:15px;
+    }
+
+    .health{
+        max-width:none;
+        justify-self:stretch;
     }
 
     .card{
@@ -467,6 +498,15 @@ body{
 @media (max-width:620px){
     .dashboard,
     .sidebar.close ~ .dashboard{
+        margin-left:0;
+        margin-right:0;
+        margin-top:70px;
+        padding:12px;
+        width:100%;
+    }
+
+    .dashboard.student-dashboard,
+    .sidebar.close ~ .dashboard.student-dashboard{
         margin-left:0;
         margin-right:0;
         margin-top:70px;
