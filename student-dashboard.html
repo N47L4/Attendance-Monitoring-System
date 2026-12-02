@@ -62,7 +62,20 @@
 
             <div class="panel health">
                 <h3>Attendance Health</h3>
-                <div class="score">0%</div>
+                <div class="health-chart-wrap">
+                    <div class="health-chart" id="student-attendance-chart" role="img"
+                         aria-label="Attendance breakdown: no records">
+                        <div class="health-chart-center">
+                            <strong class="score">0%</strong>
+                            <span>Attendance</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="health-legend">
+                    <div><span class="legend-dot present-dot"></span><span>Present</span><strong id="student-chart-present">0%</strong></div>
+                    <div><span class="legend-dot late-dot"></span><span>Late</span><strong id="student-chart-late">0%</strong></div>
+                    <div><span class="legend-dot absent-dot"></span><span>Absent</span><strong id="student-chart-absent">0%</strong></div>
+                </div>
                 <div class="status" id="attendance-health-status">No data</div>
             </div>
         </div>

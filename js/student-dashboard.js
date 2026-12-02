@@ -106,11 +106,26 @@ function renderAttendanceSummary() {
     const absent = entries.filter((entry) => entry.status === "Absent").length;
     const total = entries.length;
     const attendanceRate = total ? Math.round(((present + late) / total) * 100) : 0;
+    const presentPercent = total ? (present / total) * 100 : 0;
+    const latePercent = total ? (late / total) * 100 : 0;
+    const absentPercent = total ? (absent / total) * 100 : 0;
+    const lateEnd = presentPercent + latePercent;
 
     document.querySelector("#student-attendance-rate").textContent = `${attendanceRate}%`;
     document.querySelector("#student-present-count").textContent = present;
     document.querySelector("#student-late-count").textContent = late;
     document.querySelector("#student-absent-count").textContent = absent;
+    document.querySelector("#student-chart-present").textContent = `${Math.round(presentPercent)}%`;
+    document.querySelector("#student-chart-late").textContent = `${Math.round(latePercent)}%`;
+    document.querySelector("#student-chart-absent").textContent = `${Math.round(absentPercent)}%`;
+    const attendanceChart = document.querySelector("#student-attendance-chart");
+    attendanceChart.style.background = total
+        ? `conic-gradient(#68C3F5 0% ${presentPercent}%, #F7C568 ${presentPercent}% ${lateEnd}%, #EA66A6 ${lateEnd}% 100%)`
+        : "#6c757d";
+    attendanceChart.setAttribute(
+        "aria-label",
+        `Attendance breakdown: ${Math.round(presentPercent)}% present, ${Math.round(latePercent)}% late, and ${Math.round(absentPercent)}% absent`
+    );
 
     const absenceAlert = document.querySelector("#absence-alert");
     absenceAlert.hidden = absent < 3;

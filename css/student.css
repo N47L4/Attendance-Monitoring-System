@@ -387,15 +387,94 @@ body{
     justify-self:center;
 }
 
+.health-chart-wrap{
+    display:flex;
+    justify-content:center;
+    margin:0 0 8px;
+}
+
+.health-chart{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:120px;
+    height:120px;
+    border:2px solid rgba(255,255,255,.75);
+    border-radius:50%;
+    background:#6c757d;
+    box-shadow:0 0 18px rgba(135,61,255,.25);
+}
+
+.health-chart-center{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    width:82px;
+    height:82px;
+    border-radius:50%;
+    background:#071438;
+    box-shadow:inset 0 0 12px rgba(135,61,255,.2);
+}
+
+.health-chart-center .score{
+    color:white;
+    font-size:23px;
+}
+
+.health-chart-center span{
+    color:#c9b6ef;
+    font-size:11px;
+}
+
+.health-legend{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    width:100%;
+}
+
+.health-legend > div{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    align-items:center;
+    gap:8px;
+    text-align:left;
+}
+
+.health-legend strong{
+    color:white;
+}
+
+.health-legend .legend-dot{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+}
+
+.health-legend .present-dot{
+    background:#68C3F5;
+}
+
+.health-legend .late-dot{
+    background:#F7C568;
+}
+
+.health-legend .absent-dot{
+    background:#EA66A6;
+}
+
 .health .score{
-    font-size:50px;
     color:#68C3F5;
     font-weight:bold;
 }
 
 .health .status{
-    margin-top:10px;
-    font-size:20px;
+    margin-top:8px;
+    color:#c9b6ef;
+    font-size:14px;
 }
 
 .heatmap{
@@ -488,10 +567,54 @@ body{
     .health{
         max-width:none;
         justify-self:stretch;
+        padding:14px;
+    }
+
+    .health h3{
+        margin-bottom:8px;
+        font-size:16px;
+    }
+
+    .health-chart-wrap{
+        margin-bottom:4px;
+    }
+
+    .health-chart{
+        width:86px;
+        height:86px;
+    }
+
+    .health-chart-center{
+        width:62px;
+        height:62px;
+    }
+
+    .health-chart-center .score{
+        font-size:19px;
+    }
+
+    .health-legend{
+        font-size:13px;
+    }
+
+    .health .status{
+        margin-top:4px;
+        font-size:12px;
     }
 
     .card{
         min-width:0;
+    }
+}
+
+@media (min-width:621px) and (max-width:760px){
+    .student-overview{
+        grid-template-columns:1fr;
+    }
+
+    .health{
+        max-width:300px;
+        justify-self:center;
     }
 }
 
