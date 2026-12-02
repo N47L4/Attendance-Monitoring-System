@@ -35,6 +35,7 @@ class SubjectAttendanceServiceTests {
 
         service.getSubjectAttendance(7, date);
 
+        assertTrue(jdbcTemplate.rosterQuery.contains("COALESCE(a.status, 'Absent') AS attendance_status"));
         assertTrue(jdbcTemplate.rosterQuery.contains("WHERE e.subject_id = ? AND e.start_date <= ?"));
         assertTrue(jdbcTemplate.rosterQuery.contains("(e.end_date IS NULL OR e.end_date > ?)"));
         assertEquals(4, jdbcTemplate.rosterArguments.length);

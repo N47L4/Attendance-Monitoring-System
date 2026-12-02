@@ -53,7 +53,7 @@ public class SubjectAttendanceService {
 
         return jdbcTemplate.query(
                 "SELECT s.student_id, s.full_name, s.grade, s.track, s.section, "
-                        + "COALESCE(a.status, 'Present') AS attendance_status "
+                        + "COALESCE(a.status, 'Absent') AS attendance_status "
                         + "FROM student_subject_enrollment e "
                         + "JOIN student s ON s.student_id = e.student_id "
                         + "LEFT JOIN subject_attendance a ON a.subject_id = e.subject_id "
