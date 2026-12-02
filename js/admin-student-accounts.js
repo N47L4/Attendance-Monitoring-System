@@ -814,6 +814,9 @@ archivedSubjectsList.addEventListener("click", async (event) => {
 
 document.getElementById("dismiss-temporary-password").addEventListener("click", clearTemporaryPassword);
 logoutButton.addEventListener("click", async () => {
+    if (!await window.confirmLogout()) {
+        return;
+    }
     logoutButton.disabled = true;
     try {
         await window.attendanceAuth.logout();

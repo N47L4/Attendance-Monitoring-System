@@ -98,6 +98,9 @@ profileForm.addEventListener("submit", async (event) => {
 });
 
 logoutButton.addEventListener("click", async () => {
+    if (!await window.confirmLogout()) {
+        return;
+    }
     logoutButton.disabled = true;
     try {
         await window.attendanceAuth.logout();
