@@ -208,16 +208,22 @@ body{
     margin-bottom:10px;
 }
 
-.cards{
-    display:flex;
+.student-overview{
+    display:grid;
+    grid-template-columns:minmax(0, 1.6fr) minmax(180px, .9fr);
+    align-items:stretch;
     gap:15px;
-    flex-wrap:wrap;
     margin-bottom:20px;
 }
 
+.cards{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:15px;
+}
+
 .card{
-    flex:1;
-    min-width:200px;
+    min-width:0;
     background:#071438;
     border:1px solid #873dff;
     border-radius:15px;
@@ -442,9 +448,8 @@ body{
         grid-template-columns:1fr;
     }
 
-    .cards{
-        display:grid;
-        grid-template-columns:repeat(2, minmax(0, 1fr));
+    .student-overview{
+        grid-template-columns:minmax(0, 1.6fr) minmax(170px, .9fr);
     }
 
     .card{
@@ -467,8 +472,11 @@ body{
     }
 
     .cards{
-        grid-template-columns:repeat(2, minmax(0, 1fr));
         gap:10px;
+    }
+
+    .student-overview{
+        grid-template-columns:1fr;
     }
 
     .card{

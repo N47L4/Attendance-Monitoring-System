@@ -39,22 +39,30 @@
             <p id="student-class">Loading class details...</p>
         </div>
 
-        <div class="cards">
-            <div class="card">
-                <h4>Attendance Rate</h4>
-                <h2 id="student-attendance-rate">0%</h2>
+        <div class="student-overview">
+            <div class="cards">
+                <div class="card">
+                    <h4>Attendance Rate</h4>
+                    <h2 id="student-attendance-rate">0%</h2>
+                </div>
+                <div class="card">
+                    <h4>Present</h4>
+                    <h2 id="student-present-count">0</h2>
+                </div>
+                <div class="card">
+                    <h4>Absent</h4>
+                    <h2 id="student-absent-count">0</h2>
+                </div>
+                <div class="card">
+                    <h4>Late</h4>
+                    <h2 id="student-late-count">0</h2>
+                </div>
             </div>
-            <div class="card">
-                <h4>Present</h4>
-                <h2 id="student-present-count">0</h2>
-            </div>
-            <div class="card">
-                <h4>Absent</h4>
-                <h2 id="student-absent-count">0</h2>
-            </div>
-            <div class="card">
-                <h4>Late</h4>
-                <h2 id="student-late-count">0</h2>
+
+            <div class="panel health">
+                <h3>Attendance Health</h3>
+                <div class="score">0%</div>
+                <div class="status" id="attendance-health-status">No data</div>
             </div>
         </div>
 
@@ -85,12 +93,6 @@
             </div>
 
             <div>
-                <div class="panel health">
-                    <h3>Attendance Health</h3>
-                    <div class="score">0%</div>
-                    <div class="status" id="attendance-health-status">No data</div>
-                </div>
-
                 <div class="panel" id="analytics">
                     <h3>Monthly Heat Map</h3>
                     <div class="heatmap"></div>
