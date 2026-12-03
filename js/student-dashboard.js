@@ -2,11 +2,14 @@ const calendar = document.querySelector(".calendar");
 const calendarTitle = document.querySelector("#calendar-title");
 const previousMonthButton = document.querySelector("#previous-month");
 const nextMonthButton = document.querySelector("#next-month");
+const subjectAttendanceSelect = document.querySelector("#subject-attendance-select");
 const attendanceMessage = document.querySelector("#student-attendance-message");
+const ALL_SUBJECTS = "__all_subjects__";
 const today = new Date();
 let displayedDate = new Date(today.getFullYear(), today.getMonth(), 1);
 let loggedInUser = JSON.parse(sessionStorage.getItem("loggedInUser") || "null");
 let attendanceRecords = [];
+let selectedSubject = ALL_SUBJECTS;
 
 function getLocalDateString(date) {
     const year = date.getFullYear();
@@ -21,8 +24,15 @@ function setAttendanceMessage(message, kind) {
     attendanceMessage.hidden = !message;
 }
 
+function getSubjectName(entry) {
+    return String(entry.subjectName || "").trim() || "Subject";
+}
+
 function getRecordsForDate(dateKey) {
-    return attendanceRecords.filter((entry) => entry.attendanceDate === dateKey);
+    return attendanceRecords.filter((entry) =>
+        entry.attendanceDate === dateKey &&
+        (selectedSubject === ALL_SUBJECTS || getSubjectName(entry) === selectedSubject)
+    );
 }
 
 function getStudentStatus(dateKey) {
@@ -51,6 +61,56 @@ function getAttendanceEntries() {
             const dateOrder = second.attendanceDate.localeCompare(first.attendanceDate);
             return dateOrder || String(first.subjectName).localeCompare(String(second.subjectName));
         });
+}
+
+function getSelectedAttendanceEntries() {
+    return getAttendanceEntries().filter((entry) =>
+        selectedSubject === ALL_SUBJECTS || getSubjectName(entry) === selectedSubject
+    );
+}
+
+function populateSubjectSelector() {
+    const subjects = [...new Set(getAttendanceEntries().map(getSubjectName))]
+        .sort((first, second) => first.localeCompare(second));
+    subjectAttendanceSelect.replaceChildren();
+
+    const allSubjectsOption = document.createElement("option");
+    allSubjectsOption.value = ALL_SUBJECTS;
+    allSubjectsOption.textContent = "All subjects";
+    subjectAttendanceSelect.append(allSubjectsOption);
+
+    subjects.forEach((subject) => {
+        const option = document.createElement("option");
+        option.value = subject;
+        option.textContent = subject;
+        subjectAttendanceSelect.append(option);
+    });
+
+    if (!subjects.includes(selectedSubject)) {
+        selectedSubject = ALL_SUBJECTS;
+    }
+    subjectAttendanceSelect.value = selectedSubject;
+    subjectAttendanceSelect.disabled = subjects.length === 0;
+}
+
+function renderSubjectAttendance() {
+    const entries = getSelectedAttendanceEntries();
+    const present = entries.filter((entry) => entry.status === "Present").length;
+    const late = entries.filter((entry) => entry.status === "Late").length;
+    const absent = entries.filter((entry) => entry.status === "Absent").length;
+    const total = entries.length;
+    const attendanceRate = total ? Math.round(((present + late) / total) * 100) : 0;
+
+    document.querySelector("#subject-present-count").textContent = present;
+    document.querySelector("#subject-late-count").textContent = late;
+    document.querySelector("#subject-absent-count").textContent = absent;
+    document.querySelector("#subject-attendance-rate").textContent = `${attendanceRate}%`;
+
+    const emptyMessage = document.querySelector("#subject-attendance-empty");
+    emptyMessage.textContent = selectedSubject === ALL_SUBJECTS
+        ? "No attendance records yet."
+        : `No attendance records for ${selectedSubject} yet.`;
+    emptyMessage.hidden = total > 0;
 }
 
 function getAttendanceClass(dateKey) {
@@ -148,8 +208,9 @@ function renderAttendanceSummary() {
     }
 
     const historyBody = document.querySelector("#attendance-history-body");
+    const historyEntries = getSelectedAttendanceEntries();
     historyBody.replaceChildren();
-    entries.slice(0, 10).forEach((entry) => {
+    historyEntries.slice(0, 10).forEach((entry) => {
         const row = document.createElement("tr");
         const dateCell = document.createElement("td");
         const subjectCell = document.createElement("td");
@@ -167,7 +228,7 @@ function renderAttendanceSummary() {
         historyBody.append(row);
     });
 
-    if (entries.length === 0) {
+    if (historyEntries.length === 0) {
         const emptyRow = document.createElement("tr");
         const emptyCell = document.createElement("td");
         emptyCell.colSpan = 3;
@@ -209,6 +270,7 @@ function renderDashboard() {
     renderCalendar();
     renderAttendanceSummary();
     renderHeatMap();
+    renderSubjectAttendance();
 }
 
 async function loadAttendanceHistory() {
@@ -219,6 +281,7 @@ async function loadAttendanceHistory() {
             throw new Error("The attendance history response was invalid.");
         }
         attendanceRecords = response;
+        populateSubjectSelector();
         setAttendanceMessage(
             attendanceRecords.length
                 ? `${attendanceRecords.length} subject attendance ${attendanceRecords.length === 1 ? "record" : "records"} loaded.`
@@ -227,6 +290,7 @@ async function loadAttendanceHistory() {
         renderDashboard();
     } catch (error) {
         attendanceRecords = [];
+        populateSubjectSelector();
         setAttendanceMessage(`Could not load attendance history: ${error.message}`, "error");
         renderDashboard();
     }
@@ -282,6 +346,11 @@ previousMonthButton.addEventListener("click", () => {
 
 nextMonthButton.addEventListener("click", () => {
     displayedDate = new Date(displayedDate.getFullYear(), displayedDate.getMonth() + 1, 1);
+    renderDashboard();
+});
+
+subjectAttendanceSelect.addEventListener("change", () => {
+    selectedSubject = subjectAttendanceSelect.value;
     renderDashboard();
 });
 

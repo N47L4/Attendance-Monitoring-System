@@ -256,11 +256,22 @@ body{
 .grid{
     display:grid;
     grid-template-columns:2fr 1fr;
+    grid-template-areas:"calendar-column analytics-column";
     gap:20px;
     min-width:0;
 }
 
 .grid > *{
+    min-width:0;
+}
+
+.calendar-column{
+    grid-area:calendar-column;
+    min-width:0;
+}
+
+.analytics-column{
+    grid-area:analytics-column;
     min-width:0;
 }
 
@@ -278,6 +289,108 @@ body{
 }
 
 .history{
+    margin-top:20px;
+}
+
+.subject-attendance label{
+    display:block;
+    margin-bottom:6px;
+    color:#c9b6ef;
+    font-size:14px;
+}
+
+.subject-attendance select{
+    width:100%;
+    min-height:40px;
+    padding:8px 10px;
+    border:1px solid #873dff;
+    border-radius:8px;
+    background:#10224f;
+    color:white;
+    font-size:15px;
+}
+
+.subject-attendance select:focus-visible{
+    outline:2px solid #68C3F5;
+    outline-offset:2px;
+}
+
+.subject-attendance select:disabled{
+    cursor:not-allowed;
+    opacity:.7;
+}
+
+.subject-attendance-hint{
+    margin-top:8px;
+    color:#c9b6ef;
+    font-size:12px;
+}
+
+.subject-attendance-counts{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+    margin-top:12px;
+}
+
+.subject-attendance-counts > div{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    min-width:0;
+    padding:9px;
+    border-radius:8px;
+    background:#10224f;
+}
+
+.subject-attendance-counts span{
+    color:#c9b6ef;
+    font-size:12px;
+}
+
+.subject-attendance-counts strong{
+    font-size:20px;
+}
+
+.subject-attendance-counts .status-present strong{
+    color:#68C3F5;
+}
+
+.subject-attendance-counts .status-late strong{
+    color:#F7C568;
+}
+
+.subject-attendance-counts .status-absent strong{
+    color:#EA66A6;
+}
+
+.subject-attendance-rate{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:12px;
+    padding-top:10px;
+    border-top:1px solid #233b70;
+}
+
+.subject-attendance-rate span{
+    color:#c9b6ef;
+    font-size:14px;
+}
+
+.subject-attendance-rate strong{
+    color:white;
+    font-size:18px;
+}
+
+#subject-attendance-empty{
+    margin-top:10px;
+    color:#c9b6ef;
+    font-size:13px;
+}
+
+#analytics{
     margin-top:20px;
 }
 
@@ -557,6 +670,40 @@ body{
 
     .grid{
         grid-template-columns:1fr;
+        grid-template-areas:
+            "subject"
+            "calendar"
+            "history"
+            "heatmap"
+            "alert";
+    }
+
+    .calendar-column,
+    .analytics-column{
+        display:contents;
+    }
+
+    #subject-attendance{
+        grid-area:subject;
+    }
+
+    #calendar{
+        grid-area:calendar;
+    }
+
+    #history{
+        grid-area:history;
+        margin-top:0;
+    }
+
+    #analytics{
+        grid-area:heatmap;
+        margin-top:0;
+    }
+
+    #absence-alert{
+        grid-area:alert;
+        margin-top:0;
     }
 
     .student-overview{
