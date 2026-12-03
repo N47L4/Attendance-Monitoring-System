@@ -109,23 +109,10 @@
             <div class="analytics-column">
                 <div class="panel subject-attendance" id="subject-attendance">
                     <h3>Subject Attendance</h3>
-                    <label for="subject-attendance-select">View attendance by subject</label>
-                    <select id="subject-attendance-select">
-                        <option value="__all_subjects__">All subjects</option>
+                    <select id="subject-attendance-select" aria-label="Select an enrolled subject" disabled>
+                        <option value="">Loading subjects...</option>
                     </select>
-                    <p class="subject-attendance-hint">Filters the calendar, heat map, and history.</p>
-                    <div class="subject-attendance-summary" aria-live="polite">
-                        <div class="subject-attendance-counts">
-                            <div class="status-present"><span>Present</span><strong id="subject-present-count">0</strong></div>
-                            <div class="status-late"><span>Late</span><strong id="subject-late-count">0</strong></div>
-                            <div class="status-absent"><span>Absent</span><strong id="subject-absent-count">0</strong></div>
-                        </div>
-                        <div class="subject-attendance-rate">
-                            <span>Attendance rate</span>
-                            <strong id="subject-attendance-rate">0%</strong>
-                        </div>
-                        <p id="subject-attendance-empty" hidden>No attendance records for this subject yet.</p>
-                    </div>
+                    <p class="subject-attendance-message" id="subject-attendance-message" role="status" hidden></p>
                 </div>
 
                 <div class="panel" id="analytics">
