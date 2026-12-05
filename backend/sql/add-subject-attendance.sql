@@ -1,17 +1,13 @@
--- Run once after add-master-admin-management.sql.
+-- Run once after student_subject_enrollment has been created.
 USE `attendance_monitoring`;
 
 CREATE TABLE `subject_attendance` (
-    `subject_id` INT NOT NULL,
-    `student_id` VARCHAR(30) NOT NULL,
+    `enrollment_id` BIGINT NOT NULL,
     `attendance_date` DATE NOT NULL,
     `status` VARCHAR(20) NOT NULL,
-    PRIMARY KEY (`subject_id`, `student_id`, `attendance_date`),
-    KEY `idx_subject_attendance_student_date` (`student_id`, `attendance_date`),
-    CONSTRAINT `fk_subject_attendance_subject`
-        FOREIGN KEY (`subject_id`) REFERENCES `subject` (`subject_id`),
-    CONSTRAINT `fk_subject_attendance_student`
-        FOREIGN KEY (`student_id`) REFERENCES `student` (`student_id`),
+    PRIMARY KEY (`enrollment_id`, `attendance_date`),
+    CONSTRAINT `fk_subject_attendance_enrollment`
+        FOREIGN KEY (`enrollment_id`) REFERENCES `student_subject_enrollment` (`enrollment_id`),
     CONSTRAINT `chk_subject_attendance_status`
         CHECK (`status` IN ('Present', 'Late', 'Absent', 'No Class'))
 ) ENGINE=InnoDB;

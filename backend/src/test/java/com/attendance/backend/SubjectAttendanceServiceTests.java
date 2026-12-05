@@ -36,6 +36,9 @@ class SubjectAttendanceServiceTests {
         service.getSubjectAttendance(7, date);
 
         assertTrue(jdbcTemplate.rosterQuery.contains("COALESCE(a.status, 'Absent') AS attendance_status"));
+        assertTrue(jdbcTemplate.rosterQuery.contains(
+                "LEFT JOIN subject_attendance a ON a.enrollment_id = e.enrollment_id"
+        ));
         assertTrue(jdbcTemplate.rosterQuery.contains("WHERE e.subject_id = ? AND e.start_date <= ?"));
         assertTrue(jdbcTemplate.rosterQuery.contains("(e.end_date IS NULL OR e.end_date > ?)"));
         assertEquals(4, jdbcTemplate.rosterArguments.length);
@@ -59,11 +62,13 @@ class SubjectAttendanceServiceTests {
 
         assertEquals(1, jdbcTemplate.savedRows.size());
         Object[] savedRow = jdbcTemplate.savedRows.get(0);
-        assertEquals(7, savedRow[0]);
-        assertEquals("S101", savedRow[1]);
-        assertEquals(java.sql.Date.valueOf(date), savedRow[2]);
+        assertEquals(42L, savedRow[0]);
+        assertEquals(java.sql.Date.valueOf(date), savedRow[1]);
+        assertEquals("Late", savedRow[2]);
         assertEquals("Late", savedRow[3]);
-        assertEquals("Late", savedRow[4]);
+        assertTrue(jdbcTemplate.savedSql.startsWith(
+                "INSERT INTO subject_attendance (enrollment_id, attendance_date, status)"
+        ));
         assertTrue(jdbcTemplate.savedSql.contains("ON DUPLICATE KEY UPDATE status = ?"));
         assertTrue(jdbcTemplate.enrollmentQuery.endsWith("FOR UPDATE"));
         assertEquals("S101", jdbcTemplate.enrollmentQueryArguments[0]);
@@ -114,11 +119,25 @@ class SubjectAttendanceServiceTests {
 
         service.getSubjectAttendanceReport(7, fromDate, toDate);
 
+        assertTrue(jdbcTemplate.reportQuery.contains("e.subject_id = ?"));
         assertTrue(jdbcTemplate.reportQuery.contains("a.attendance_date BETWEEN ? AND ?"));
         assertTrue(jdbcTemplate.reportQuery.contains("ORDER BY s.full_name, s.student_id, a.attendance_date"));
         assertEquals(7, jdbcTemplate.reportArguments[0]);
         assertEquals(Date.valueOf(fromDate), jdbcTemplate.reportArguments[1]);
         assertEquals(Date.valueOf(toDate), jdbcTemplate.reportArguments[2]);
+    }
+
+    @Test
+    void studentHistoryResolvesSubjectThroughEnrollment() {
+        StubJdbcTemplate jdbcTemplate = new StubJdbcTemplate(1);
+        SubjectAttendanceService service = new SubjectAttendanceService(jdbcTemplate);
+
+        service.getStudentAttendanceHistory("student-user");
+
+        assertTrue(jdbcTemplate.historyQuery.contains(
+                "JOIN student_subject_enrollment e ON e.enrollment_id = a.enrollment_id"
+        ));
+        assertTrue(jdbcTemplate.historyQuery.contains("WHERE st.username = ?"));
     }
 
     @Test
@@ -190,6 +209,7 @@ class SubjectAttendanceServiceTests {
         private Object[] rosterArguments = new Object[0];
         private String reportQuery = "";
         private Object[] reportArguments = new Object[0];
+        private String historyQuery = "";
         private String enrollmentQuery = "";
         private Object[] enrollmentQueryArguments = new Object[0];
 
@@ -213,13 +233,13 @@ class SubjectAttendanceServiceTests {
             if (sql.startsWith("SELECT COUNT(*) FROM subject")) {
                 return requiredType.cast(activeSubjectCount);
             }
-            if (sql.startsWith("SELECT student_id FROM student_subject_enrollment")) {
+            if (sql.startsWith("SELECT enrollment_id FROM student_subject_enrollment")) {
                 enrollmentQuery = sql;
                 enrollmentQueryArguments = args;
                 if (enrollmentCount == 0) {
                     throw new EmptyResultDataAccessException(1);
                 }
-                return requiredType.cast(args[0]);
+                return requiredType.cast(42L);
             }
             throw new AssertionError("Unexpected query: " + sql);
         }
@@ -235,6 +255,10 @@ class SubjectAttendanceServiceTests {
 
         @Override
         public <T> List<T> query(String sql, RowMapper<T> rowMapper, Object... args) {
+            if (sql.startsWith("SELECT a.attendance_date, e.subject_id")) {
+                historyQuery = sql;
+                return List.of();
+            }
             if (sql.startsWith("SELECT a.attendance_date, s.student_id")) {
                 reportQuery = sql;
                 reportArguments = args;

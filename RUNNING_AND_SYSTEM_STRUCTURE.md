@@ -120,11 +120,13 @@ attending-monitoring-system/
 | `student` | Student sign-in, name, class, and account status |
 | `subject` | Subject name, class details, and whether it is archived |
 | `student_subject_enrollment` | Which students take which subjects, and enrollment dates |
-| `subject_attendance` | A student's attendance status for a subject on a date |
+| `subject_attendance` | Attendance status for one enrollment on a date; references `enrollment_id` |
 
 ```text
-student ── enrollment ── subject
-student ── attendance ─── subject
+student 1 ── * student_subject_enrollment * ── 1 subject
+student_subject_enrollment 1 ── * subject_attendance
 ```
 
-Attendance belongs to both a student and a subject. Archiving a subject hides it from active lists but keeps its enrollment and attendance history.
+Each attendance row belongs to a specific enrollment period. Student and subject details are reached through that enrollment. Archiving a subject hides it from active lists but keeps its enrollment and attendance history.
+
+For an existing database, back it up and run `backend/sql/migrate-subject-attendance-to-enrollment.sql` before deploying the updated backend. Its enrollment-match check must return no rows.
