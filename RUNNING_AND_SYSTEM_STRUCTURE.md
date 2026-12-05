@@ -122,11 +122,35 @@ attending-monitoring-system/
 | `student_subject_enrollment` | Which students take which subjects, and enrollment dates |
 | `subject_attendance` | Attendance status for one enrollment on a date; references `enrollment_id` |
 
-```text
-student 1 ── * student_subject_enrollment * ── 1 subject
-student_subject_enrollment 1 ── * subject_attendance
+```mermaid
+erDiagram
+    ADMIN {
+        int admin_id PK
+    }
+    STUDENT {
+        string student_id PK
+    }
+    SUBJECT {
+        int subject_id PK
+    }
+    STUDENT_SUBJECT_ENROLLMENT {
+        bigint enrollment_id PK
+        string student_id FK
+        int subject_id FK
+        date start_date
+        date end_date
+    }
+    SUBJECT_ATTENDANCE {
+        bigint enrollment_id PK, FK
+        date attendance_date PK
+        string status
+    }
+
+    STUDENT ||--o{ STUDENT_SUBJECT_ENROLLMENT : enrolls_in
+    SUBJECT ||--o{ STUDENT_SUBJECT_ENROLLMENT : has_enrollments
+    STUDENT_SUBJECT_ENROLLMENT ||--o{ SUBJECT_ATTENDANCE : records
 ```
 
-Each attendance row belongs to a specific enrollment period. Student and subject details are reached through that enrollment. Archiving a subject hides it from active lists but keeps its enrollment and attendance history.
+An attendance record belongs to one enrollment and is uniquely keyed by `enrollment_id` plus `attendance_date`. Student and subject details are reached through the enrollment. The full ERD and relationship notes are in [SYSTEM_DOCUMENTATION.md](./SYSTEM_DOCUMENTATION.md#36-entity-relationship-diagram-erd). Archiving a subject hides it from active lists but keeps its enrollment and attendance history.
 
 For an existing database, back it up and run `backend/sql/migrate-subject-attendance-to-enrollment.sql` before deploying the updated backend. Its enrollment-match check must return no rows.

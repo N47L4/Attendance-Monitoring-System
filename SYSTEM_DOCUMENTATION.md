@@ -105,7 +105,7 @@ Actual permissions are enforced by the backend, not only by hiding or showing fr
 5. The backend confirms that the subject exists and is active. It selects students enrolled on that date and shows any existing attendance status; a student without a saved entry is initially displayed as **Absent**.
 6. The admin assigns or reviews a status for each student.
 7. On save, the backend validates the request, checks each status, rejects duplicate student IDs, and verifies that every student was enrolled on the selected date.
-8. The backend inserts each attendance record or updates the existing record for the same subject, student, and date.
+8. The backend inserts each attendance record or updates the existing record for the same enrollment and date.
 9. The frontend refreshes the displayed roster and attendance totals.
 
 ### Student attendance review algorithm
@@ -178,49 +178,65 @@ The frontend sends API requests to the Spring Boot backend. The backend checks a
 
 ### 3.6 Entity Relationship Diagram (ERD)
 
-```text
-┌─────────────────────┐       ┌──────────────────────────┐       ┌─────────────────────┐
-│       STUDENT       │ 1   * │ STUDENT_SUBJECT_ENROLLMENT│ *   1 │       SUBJECT       │
-├─────────────────────┤───────├──────────────────────────┤───────├─────────────────────┤
-│ PK student_id       │       │ PK/FK student_id         │       │ PK subject_id       │
-│ username            │       │ PK/FK subject_id         │       │ subject_name        │
-│ full_name           │       │ start_date               │       │ grade               │
-│ grade, track, section│       │ end_date (optional)      │       │ track, section      │
-│ account_status      │       └──────────────────────────┘       │ is_archived         │
-│ password_hash       │                                          └──────────┬──────────┘
-└──────────┬──────────┘                                                     │
-           │ 1                                                               │ 1
-           │                                                                 │
-           │ *                                                               │ *
-┌──────────▼─────────────────────────────────────────────────────────────────▼──┐
-│                              SUBJECT_ATTENDANCE                              │
-├──────────────────────────────────────────────────────────────────────────────┤
-│ PK/FK subject_id │ PK/FK student_id │ PK attendance_date │ status            │
-└──────────────────────────────────────────────────────────────────────────────┘
+```mermaid
+erDiagram
+    ADMIN {
+        int admin_id PK
+        string username
+        string full_name
+        string position
+        string account_status
+        blob profile_picture
+    }
 
-┌─────────────────────┐
-│        ADMIN        │
-├─────────────────────┤
-│ PK admin_id         │
-│ username            │
-│ full_name           │
-│ position / role     │
-│ account_status      │
-│ password_hash       │
-│ profile_picture     │
-└─────────────────────┘
+    STUDENT {
+        string student_id PK
+        string username
+        string full_name
+        string grade
+        string track
+        string section
+        string account_status
+    }
+
+    SUBJECT {
+        int subject_id PK
+        string subject_name
+        string grade
+        string track
+        string section
+        boolean is_archived
+    }
+
+    STUDENT_SUBJECT_ENROLLMENT {
+        bigint enrollment_id PK
+        string student_id FK
+        int subject_id FK
+        date start_date
+        date end_date
+    }
+
+    SUBJECT_ATTENDANCE {
+        bigint enrollment_id PK, FK
+        date attendance_date PK
+        string status
+    }
+
+    STUDENT ||--o{ STUDENT_SUBJECT_ENROLLMENT : enrolls_in
+    SUBJECT ||--o{ STUDENT_SUBJECT_ENROLLMENT : has_enrollments
+    STUDENT_SUBJECT_ENROLLMENT ||--o{ SUBJECT_ATTENDANCE : records
 ```
 
 ### Relationship notes
 
 - A student can have multiple subject enrollments; each enrollment connects one student to one subject and includes an enrollment date range.
 - A subject can have multiple enrolled students.
-- A student can have multiple attendance records, and a subject can have multiple attendance records.
-- An attendance record belongs to one student and one subject and is keyed by the combination of subject, student, and attendance date.
+- Each attendance row references one enrollment. Its primary key is the combination of `enrollment_id` and `attendance_date`, so a single enrollment cannot have duplicate records for the same date.
+- Student and subject details for an attendance record are reached through `student_subject_enrollment`; attendance does not store separate student or subject foreign keys.
 - Admin accounts are stored separately and do not have a student-subject relationship.
 - `end_date` is optional; the system treats an enrollment as active on a date when `start_date` is on or before that date and `end_date` is after it or absent.
 
-**Schema note:** This ERD reflects the tables and columns used by the application code and available update scripts. The repository does not include the complete original database-creation schema, so compare this diagram with the actual MySQL schema before treating it as a full physical database specification.
+**Schema note:** This ERD shows the enrollment-based attendance schema. Existing databases must be backed up and migrated with `backend/sql/migrate-subject-attendance-to-enrollment.sql` before using it. The repository does not include the complete original database-creation schema, so compare the remaining fields with the actual MySQL schema before treating this as a full physical database specification.
 
 ### 3.7 Screenshots and Methods Used
 
@@ -258,7 +274,7 @@ Replace each bracketed area with a screenshot from your own running system. Use 
 
 ### Method used
 
-The system uses a browser-based frontend built with HTML, CSS, and JavaScript, a REST-style JSON API built with Java and Spring Boot, and a MySQL relational database. The frontend sends authenticated requests to the API. The backend applies role-based access and business rules, then queries or updates MySQL. Attendance is recorded per student, subject, and date.
+The system uses a browser-based frontend built with HTML, CSS, and JavaScript, a REST-style JSON API built with Java and Spring Boot, and a MySQL relational database. The frontend sends authenticated requests to the API. The backend applies role-based access and business rules, then queries or updates MySQL. Attendance is stored per enrollment and date, with student and subject details resolved through the enrollment.
 
 ---
 
