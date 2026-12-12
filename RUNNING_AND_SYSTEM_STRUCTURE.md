@@ -1,12 +1,14 @@
 # How to Run the Attendance Monitoring System
 
-Follow these steps in order. You need **Java 21**, **MySQL Server**, and **VS Code with Live Server**.
+Follow these steps in order. You need **Java 21**, access to the configured MySQL database, and **VS Code with Live Server**.
 
 ## Before you start: check the database
 
-The backend uses a MySQL database named `attendance_monitoring`. It checks that the database tables exist, but it does not create them for you.
+The backend uses the MySQL database named `attendance_monitoring` configured in `backend\src\main\resources\application.properties`. The current configuration points to the project's hosted Aiven MySQL database. The backend checks that its tables exist, but it does not create them for you.
 
-If you already set up this project’s database in MySQL Workbench, keep using it. Run these scripts only if their table or column is missing, and only once:
+Make sure the hosted database is running and that its address allows connections from your computer. Use the database username and password provided for this project. You can connect to the same database in MySQL Workbench to inspect it.
+
+Run these scripts in Workbench only if the matching table or column is missing, and only once:
 
 - `backend\sql\add-admin-profile-picture.sql`
 - `backend\sql\add-subject-attendance.sql`
@@ -16,9 +18,9 @@ If you already set up this project’s database in MySQL Workbench, keep using i
 
 ## Start the system
 
-### 1. Start MySQL
+### 1. Check the database
 
-Start **MySQL Server**. You can check that it is running by opening MySQL Workbench and connecting to your local server.
+Open MySQL Workbench and connect to the project's configured database. The current setup uses hosted Aiven MySQL, so starting a local MySQL Server will not start the configured database.
 
 ### 2. Start the backend
 
@@ -28,6 +30,8 @@ Open a **PowerShell terminal** in VS Code. Replace the example values with the s
 cd "C:\Users\junio\OneDrive\Documents\Beta Testing\attending-monitoring-system\backend"
 $env:DB_USERNAME = "YOUR_MYSQL_USERNAME"
 $env:DB_PASSWORD = "YOUR_MYSQL_PASSWORD"
+$env:SESSION_COOKIE_SAME_SITE = "lax"
+$env:SESSION_COOKIE_SECURE = "false"
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -36,6 +40,7 @@ Do not type `YOUR_MYSQL_USERNAME` or `YOUR_MYSQL_PASSWORD` literally. `attendanc
 Keep this terminal open. The backend is ready when the log says Tomcat started on port `8080`.
 
 **Important:** Set the username and password in the same terminal before starting Spring Boot. If you open a new terminal later, set them again. Do not save your real password in this guide or in project files.
+The cookie settings above are for local HTTP development. The hosted HTTPS server uses secure cross-site cookies by default.
 
 ### 3. Start the website
 
@@ -45,7 +50,7 @@ Keep this terminal open. The backend is ready when the log says Tomcat started o
 4. Open the page Live Server launches. The usual address is `http://127.0.0.1:5500/`.
 5. Sign in as an admin. For students, use the **Login as Student** link.
 
-Keep both MySQL and the backend running while you use the website. Do not open `index.html` directly from File Explorer.
+Keep the database available, and keep the backend and Live Server running while you use the website. Do not open `index.html` directly from File Explorer.
 
 ### 4. Check the connection
 
